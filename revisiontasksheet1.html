@@ -1937,7 +1937,7 @@
             const recognition = new NativeSpeechRecognition();
             recognition.lang = 'en-GB';
             recognition.interimResults = true;
-            recognition.continuous = false;
+            recognition.continuous = true;
             recognition.maxAlternatives = 5;
 
             let speechStartTime = null;
@@ -1970,9 +1970,8 @@
                 onReset();
             };
 
-            recognition.onstart = () => {
-                speechStartTime = performance.now();
-                onListening();
+            const resetSilenceTimer = (delayMs) => {
+                clearTimeout(silenceTimer);
                 silenceTimer = setTimeout(() => {
                     if (!hasFinalized) {
                         if (latestInterimEvent) {
@@ -1984,11 +1983,20 @@
                             onReset();
                         }
                     }
-                }, 4500);
+                }, delayMs);
+            };
+
+            recognition.onstart = () => {
+                speechStartTime = performance.now();
+                onListening();
+                resetSilenceTimer(5000);
             };
 
             recognition.onspeechstart = () => {
-                speechStartTime = performance.now();
+                if (speechStartTime === null) {
+                    speechStartTime = performance.now();
+                }
+                resetSilenceTimer(4000);
             };
 
             recognition.onresult = (event) => {
@@ -1998,42 +2006,40 @@
                 const cleanTarget = targetWord.toLowerCase().replace(/[^a-z0-9]/g, '');
                 const hypotheses = collectAllHypotheses(event.results);
 
-                if (!isSpelledOutSpeech(event.results, targetWord)) {
-                    for (const hyp of hypotheses) {
-                        const cleanHyp = hyp.toLowerCase().replace(/[^a-z0-9]/g, '');
-                        if (matchesTargetOrHomophone(cleanHyp, cleanTarget)) {
-                            finalizeEvaluation(event.results);
-                            return;
-                        }
-                    }
-                }
-
-                const lastResult = event.results[event.results.length - 1];
-                if (lastResult && lastResult.isFinal) {
-                    finalizeEvaluation(event.results);
+                // Flag letter-by-letter spelling immediately if already detected
+                if (isSpelledOutSpeech(event.results, targetWord)) {
+                    resetSilenceTimer(900);
                     return;
                 }
 
-                clearTimeout(silenceTimer);
-                silenceTimer = setTimeout(() => {
-                    if (!hasFinalized && latestInterimEvent) {
-                        finalizeEvaluation(latestInterimEvent);
+                // Fast-path: accept whole-word or Safari homophone match immediately
+                for (const hyp of hypotheses) {
+                    const cleanHyp = hyp.toLowerCase().replace(/[^a-z0-9]/g, '');
+                    if (matchesTargetOrHomophone(cleanHyp, cleanTarget)) {
+                        finalizeEvaluation(event.results);
+                        return;
                     }
-                }, 750);
+                }
+
+                // Wait 1400ms after last spoken sound so multi-letter spelling finishes cleanly
+                resetSilenceTimer(1400);
             };
 
             recognition.onspeechend = () => {
-                if (!hasFinalized) {
-                    if (latestInterimEvent) {
-                        finalizeEvaluation(latestInterimEvent);
-                    } else {
-                        try { recognition.stop(); } catch (e) {}
-                    }
+                // Do NOT call recognition.stop() here; Safari often fires onspeechend
+                // before flushing onresult or between spelled letters.
+                if (!hasFinalized && latestInterimEvent) {
+                    resetSilenceTimer(1100);
                 }
             };
 
             recognition.onerror = (event) => {
                 if (hasFinalized) return;
+                // If Safari emits 'no-speech' after we already captured interim speech, evaluate what we have
+                if (event.error === "no-speech" && latestInterimEvent) {
+                    finalizeEvaluation(latestInterimEvent);
+                    return;
+                }
                 hasFinalized = true;
                 clearTimeout(silenceTimer);
                 onErrorCallback(event.error || "unknown");
@@ -2041,7 +2047,10 @@
             };
 
             recognition.onend = () => {
-                if (!hasFinalized) {
+                if (hasFinalized) return;
+                // Give Safari 350ms to flush any trailing onresult event before declaring no-speech
+                setTimeout(() => {
+                    if (hasFinalized) return;
                     if (latestInterimEvent) {
                         finalizeEvaluation(latestInterimEvent);
                     } else {
@@ -2050,7 +2059,7 @@
                         onErrorCallback("no-speech");
                         onReset();
                     }
-                }
+                }, 350);
             };
 
             setTimeout(() => {
