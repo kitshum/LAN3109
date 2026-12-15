@@ -1887,75 +1887,274 @@
                 window.speechSynthesis.speak(utterance);
             }
         }
+        
+  const isSafariBrowser = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
 
-        function executeWordSpeechCheck(targetWord, elementWrapper, micButton) {
+        const safariHomophoneMap = {
+            "fee": ["fee", "fees", "free", "thee", "fi"],
+            "road": ["road", "rode", "rowed"],
+            "scent": ["scent", "sent", "cent", "sense"],
+            "own": ["own", "on", "one", "oh"],
+            "view": ["view", "you", "few", "phew"],
+            "type": ["type", "tip", "tape"],
+            "plan": ["plan", "plant", "plain"],
+            "hour": ["hour", "our", "are"],
+            "month": ["month", "months"],
+            "cream": ["cream", "clean"],
+            "street": ["street", "strict", "sweet"],
+            "choose": ["choose", "chews", "shoes"],
+            "click": ["click", "clique", "quick"],
+            "first": ["first", "fast", "forced"],
+            "chill": ["chill", "hill"],
+            "fit": ["fit", "feet", "hit"],
+            "for": ["for", "four", "fore"],
+            "all": ["all", "awl", "or"],
+            "the": ["the", "thee", "duh"],
+            "lab": ["lab", "lap"],
+            "hand": ["hand", "and"],
+            "class": ["class", "glass"]
+        };
+
+        function matchesTargetOrHomophone(cleanTranscript, cleanTarget) {
+            if (cleanTranscript === cleanTarget) return true;
+            if (isSafariBrowser) {
+                const allowed = safariHomophoneMap[cleanTarget];
+                return Array.isArray(allowed) && allowed.includes(cleanTranscript);
+            }
+            return false;
+        }
+
+        function runCrossBrowserRecognition({ targetWord, onListening, onResultCallback, onErrorCallback, onReset }) {
             if (!NativeSpeechRecognition) {
-                showNotification("Speech recognition is not supported in this browser. Please use Google Chrome.");
+                alert("Speech recognition isn't supported in this browser.");
                 return;
+            }
+
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
             }
 
             const recognition = new NativeSpeechRecognition();
             recognition.lang = 'en-GB';
-            recognition.interimResults = false;
+            recognition.interimResults = true;
+            recognition.continuous = false;
             recognition.maxAlternatives = 5;
 
             let speechStartTime = null;
-            let hasResult = false;
+            let hasFinalized = false;
+            let silenceTimer = null;
+            let latestInterimEvent = null;
+
+            const finalizeEvaluation = (eventResults) => {
+                if (hasFinalized) return;
+                hasFinalized = true;
+                clearTimeout(silenceTimer);
+
+                const elapsedMs = speechStartTime !== null ? (performance.now() - speechStartTime) : 0;
+                const hypotheses = collectAllHypotheses(eventResults);
+                let evalResult = evaluatePronunciationWithStress(eventResults, targetWord, elapsedMs);
+
+                if (!evalResult.isValid && evalResult.reason !== "spelled_out" && hypotheses.length > 0) {
+                    const cleanTarget = targetWord.toLowerCase().replace(/[^a-z0-9]/g, '');
+                    for (const hyp of hypotheses) {
+                        const cleanHyp = hyp.toLowerCase().replace(/[^a-z0-9]/g, '');
+                        if (matchesTargetOrHomophone(cleanHyp, cleanTarget)) {
+                            evalResult = { isValid: true, reason: "correct", resultText: hyp };
+                            break;
+                        }
+                    }
+                }
+
+                try { recognition.abort(); } catch (e) {}
+                onResultCallback(evalResult, hypotheses);
+                onReset();
+            };
 
             recognition.onstart = () => {
                 speechStartTime = performance.now();
-                micButton.classList.remove('feedback-correct', 'feedback-incorrect');
-                micButton.classList.add('recording');
-                micButton.textContent = '🛑 Speak now...';
+                onListening();
+                silenceTimer = setTimeout(() => {
+                    if (!hasFinalized) {
+                        if (latestInterimEvent) {
+                            finalizeEvaluation(latestInterimEvent);
+                        } else {
+                            hasFinalized = true;
+                            try { recognition.abort(); } catch (e) {}
+                            onErrorCallback("no-speech");
+                            onReset();
+                        }
+                    }
+                }, 4500);
             };
 
             recognition.onspeechstart = () => {
                 speechStartTime = performance.now();
             };
 
-            recognition.onresult = function(event) {
-                hasResult = true;
-                const elapsedMs = speechStartTime !== null ? (performance.now() - speechStartTime) : 0;
-                const evalResult = evaluatePronunciationWithStress(event.results, targetWord, elapsedMs);
+            recognition.onresult = (event) => {
+                if (hasFinalized) return;
+                latestInterimEvent = event.results;
 
-                micButton.classList.remove('recording');
+                const cleanTarget = targetWord.toLowerCase().replace(/[^a-z0-9]/g, '');
+                const hypotheses = collectAllHypotheses(event.results);
 
-                if (evalResult.isValid) {
-                    elementWrapper.classList.add('word-correct');
-                    elementWrapper.classList.remove('word-incorrect');
-                    micButton.classList.add('feedback-correct');
-                    micButton.innerHTML = '✅ Correct!';
-                } else {
-                    elementWrapper.classList.add('word-incorrect');
-                    elementWrapper.classList.remove('word-correct');
-                    micButton.classList.add('feedback-incorrect');
-                    if (evalResult.reason === "spelled_out") {
-                        micButton.innerHTML = "⚠️ Don't spell!";
+                if (!isSpelledOutSpeech(event.results, targetWord)) {
+                    for (const hyp of hypotheses) {
+                        const cleanHyp = hyp.toLowerCase().replace(/[^a-z0-9]/g, '');
+                        if (matchesTargetOrHomophone(cleanHyp, cleanTarget)) {
+                            finalizeEvaluation(event.results);
+                            return;
+                        }
+                    }
+                }
+
+                const lastResult = event.results[event.results.length - 1];
+                if (lastResult && lastResult.isFinal) {
+                    finalizeEvaluation(event.results);
+                    return;
+                }
+
+                clearTimeout(silenceTimer);
+                silenceTimer = setTimeout(() => {
+                    if (!hasFinalized && latestInterimEvent) {
+                        finalizeEvaluation(latestInterimEvent);
+                    }
+                }, 750);
+            };
+
+            recognition.onspeechend = () => {
+                if (!hasFinalized) {
+                    if (latestInterimEvent) {
+                        finalizeEvaluation(latestInterimEvent);
                     } else {
-                        micButton.innerHTML = '❌ Try Again';
+                        try { recognition.stop(); } catch (e) {}
                     }
                 }
             };
 
-            recognition.onspeechend = function() {
-                recognition.stop();
-                micButton.classList.remove('recording');
-                if (!hasResult) {
-                    micButton.classList.add('feedback-incorrect');
-                    micButton.innerHTML = '❌ Try Again';
+            recognition.onerror = (event) => {
+                if (hasFinalized) return;
+                hasFinalized = true;
+                clearTimeout(silenceTimer);
+                onErrorCallback(event.error || "unknown");
+                onReset();
+            };
+
+            recognition.onend = () => {
+                if (!hasFinalized) {
+                    if (latestInterimEvent) {
+                        finalizeEvaluation(latestInterimEvent);
+                    } else {
+                        hasFinalized = true;
+                        clearTimeout(silenceTimer);
+                        onErrorCallback("no-speech");
+                        onReset();
+                    }
                 }
             };
 
-            recognition.onerror = function() {
-                recognition.stop();
-                micButton.classList.remove('recording');
-                micButton.classList.add('feedback-incorrect');
-                micButton.innerHTML = '❌ Try Again';
-            };
-
-            recognition.start();
+            setTimeout(() => {
+                try {
+                    recognition.start();
+                } catch (err) {
+                    onErrorCallback("start-failed");
+                    onReset();
+                }
+            }, 120);
         }
 
+        function executeWordSpeechCheck(targetWord, elementWrapper, micButton) {
+            runCrossBrowserRecognition({
+                targetWord,
+                onListening: () => {
+                    micButton.classList.remove('feedback-correct', 'feedback-incorrect');
+                    micButton.classList.add('recording');
+                    micButton.textContent = "🛑 Speak now...";
+                },
+                onResultCallback: (evalResult) => {
+                    if (evalResult.isValid) {
+                        elementWrapper.classList.remove('word-incorrect');
+                        elementWrapper.classList.add('word-correct');
+                        micButton.classList.remove('feedback-incorrect');
+                        micButton.classList.add('feedback-correct');
+                        micButton.innerHTML = "✅ Correct!";
+                    } else {
+                        elementWrapper.classList.remove('word-correct');
+                        elementWrapper.classList.add('word-incorrect');
+                        micButton.classList.remove('feedback-correct');
+                        micButton.classList.add('feedback-incorrect');
+                        micButton.innerHTML = evalResult.reason === "spelled_out" ? "⚠️ Don't spell!" : "❌ Try Again";
+                    }
+                    setTimeout(() => {
+                        elementWrapper.classList.remove('active-syl');
+                        micButton.classList.remove('feedback-correct', 'feedback-incorrect');
+                        micButton.innerHTML = "🎤 Say the word";
+                    }, 1600);
+                },
+                onErrorCallback: (errType) => {
+                    micButton.classList.remove('feedback-correct');
+                    micButton.classList.add('feedback-incorrect');
+                    micButton.textContent = errType === "no-speech" ? "🔇 No speech" : "🎤 Try Again";
+                    setTimeout(() => {
+                        micButton.classList.remove('feedback-incorrect');
+                        micButton.innerHTML = "🎤 Say the word";
+                    }, 1600);
+                },
+                onReset: () => {
+                    micButton.classList.remove('recording');
+                }
+            });
+        }
+
+        function verifySuitePronunciation(index, targetWord) {
+            const speakBtn = document.getElementById(`speak-btn-${index}`);
+            const badge = document.getElementById(`badge-${index}`);
+            const feedback = document.getElementById(`feedback-${index}`);
+
+            runCrossBrowserRecognition({
+                targetWord,
+                onListening: () => {
+                    speakBtn.classList.add('recording');
+                    speakBtn.innerHTML = "⏳ Listening...";
+                    feedback.textContent = "Speak clearly right away...";
+                },
+                onResultCallback: (evalResult, hypotheses) => {
+                    const firstHyp = hypotheses.length > 0 ? hypotheses.shift() : "";
+                    const speechResult = evalResult.resultText || firstHyp;
+                    if (evalResult.isValid) {
+                        badge.className = "status-badge correct";
+                        badge.textContent = "✓ Correct";
+                        feedback.textContent = `✓ Correct pronunciation!`;
+                        studentAttempts[targetWord] = { status: "Correct", heard: speechResult };
+                    } else if (evalResult.reason === "spelled_out") {
+                        badge.className = "status-badge warning";
+                        badge.textContent = "⚠️ Don't spell";
+                        feedback.textContent = `⚠️ Don't spell! Please pronounce the whole word. (Heard: "${speechResult}")`;
+                        studentAttempts[targetWord] = { status: "Incorrect", heard: `[Spelled out]: ${speechResult}` };
+                    } else {
+                        badge.className = "status-badge incorrect";
+                        badge.textContent = "X Incorrect";
+                        feedback.textContent = `X Incorrect (Heard: "${speechResult}")`;
+                        studentAttempts[targetWord] = { status: "Incorrect", heard: speechResult };
+                    }
+                    updateProgress();
+                },
+                onErrorCallback: (errType) => {
+                    badge.className = "status-badge warning";
+                    badge.textContent = "⚠️ Try Again";
+                    if (errType === "not-allowed") {
+                        feedback.textContent = "⚠️ Microphone access blocked. Please allow mic permission in Safari settings.";
+                    } else {
+                        feedback.textContent = "⚠️ No speech detected. Wait for 'Listening...' before speaking clearly.";
+                    }
+                },
+                onReset: () => {
+                    speakBtn.classList.remove('recording');
+                    speakBtn.innerHTML = "🎤 Speak";
+                }
+            });
+        }
+         
         function initializePage2VocabularySuite() {
             const container = document.getElementById('vocabList');
             if(!container) return;
@@ -2045,75 +2244,7 @@
                 exBtn.classList.add('active');
             }
         }
-
-        function verifySuitePronunciation(index, targetWord) {
-            if (!NativeSpeechRecognition) {
-                showNotification("Speech recognition is not supported in this browser. Please use Chrome.");
-                return;
-            }
-
-            const speakBtn = document.getElementById(`speak-btn-${index}`);
-            const badge = document.getElementById(`badge-${index}`);
-            const feedback = document.getElementById(`feedback-${index}`);
-            
-            const recognitionSuite = new NativeSpeechRecognition();
-            recognitionSuite.lang = 'en-GB';
-            recognitionSuite.continuous = false;
-            recognitionSuite.maxAlternatives = 5;
-
-            let speechStartTime = null;
-
-            recognitionSuite.onstart = () => {
-                speechStartTime = performance.now();
-                speakBtn.classList.add('recording');
-                speakBtn.innerHTML = "⏳ Listening...";
-            };
-
-            recognitionSuite.onspeechstart = () => {
-                speechStartTime = performance.now();
-            };
-            
-            recognitionSuite.onresult = function(event) {
-                const elapsedMs = speechStartTime !== null ? (performance.now() - speechStartTime) : 0;
-                const hypotheses = collectAllHypotheses(event.results);
-                const evalResult = evaluatePronunciationWithStress(event.results, targetWord, elapsedMs);
-                const speechResult = evalResult.resultText || (hypotheses[0] || "");
-
-                if (evalResult.isValid) {
-                    badge.className = "status-badge correct";
-                    badge.textContent = "✓ Correct";
-                    feedback.textContent = "";
-                    studentAttempts[targetWord] = { status: "Correct", heard: speechResult };
-                } else if (evalResult.reason === "spelled_out") {
-                    badge.className = "status-badge warning";
-                    badge.textContent = "⚠️ Don't spell";
-                    feedback.textContent = `⚠️ Don't spell! Please pronounce the whole word. (Heard: "${speechResult}")`;
-                    studentAttempts[targetWord] = { status: "Incorrect", heard: `[Spelled out]: ${speechResult}` };
-                } else {
-                    badge.className = "status-badge incorrect";
-                    badge.textContent = "✗ Incorrect";
-                    feedback.textContent = speechResult.length > 0 ? `❌ Incorrect (Heard: "${speechResult}").` : `❌ Unclear audio. Please speak clearly.`;
-                    studentAttempts[targetWord] = { status: "Incorrect", heard: speechResult };
-                }
-
-                updateProgress();
-            };
-
-            recognitionSuite.onspeechend = () => {
-                recognitionSuite.stop();
-                speakBtn.classList.remove('recording');
-                speakBtn.innerHTML = "🎤 Speak";
-            };
-
-            recognitionSuite.onerror = () => {
-                speakBtn.classList.remove('recording');
-                speakBtn.innerHTML = "🎤 Speak";
-                feedback.textContent = "Error capturing audio. Try again.";
-            };
-
-            recognitionSuite.start();
-        }
-
+        
         function updateProgress() {
             const attemptedCount = Object.keys(studentAttempts).length;
             const tracker = document.getElementById('progressTracker');
