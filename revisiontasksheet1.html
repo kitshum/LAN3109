@@ -27,7 +27,11 @@
             --syl3: #4ade80;
             --syl4: #fbbf24;
 
-            /* Page 2 Exclusive styling tokens */
+            /* Target Shading Color */
+            --target-shade-bg: #fef08a;
+            --target-shade-border: #fde047;
+
+            /* Page 2 Styling tokens */
             --p2-success: #059669;
             --p2-success-light: #ecfdf5;
             --p2-danger: #dc2626;
@@ -36,11 +40,51 @@
             --p2-border-light: #e2e8f0;
         }
 
+        .spell-suggestions {
+            margin-top: 6px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+        .spell-warning-title {
+            color: #b91c1c;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .spell-chip {
+            background-color: #fef2f2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+            padding: 2px 8px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .spell-chip:hover {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            transform: scale(1.03);
+        }
+
+        .syl-stressed {
+            font-weight: 800;
+        }
+        
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        html, body {
+            width: 100%;
+            overflow-x: hidden;
         }
 
         body {
@@ -54,7 +98,6 @@
             min-height: 100vh;
         }
 
-        /* --- SPA View Navigation Wrapper --- */
         .page-view {
             display: none;
             width: 100%;
@@ -67,7 +110,29 @@
             display: flex;
         }
 
-        /* --- HEADER ELEMENTS --- */
+        /* Toast notification */
+        .toast-notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #1e1b4b;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 8px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            font-size: 0.95rem;
+            font-weight: 600;
+            z-index: 9999;
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        .toast-notification.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
         .vtc-header {
             width: 100%;
             text-align: center;
@@ -90,7 +155,7 @@
         }
 
         .vtc-module {
-            font-size: 1.35rem; /* Standardized to match target headers */
+            font-size: 1.35rem;
             font-weight: bold;
             color: #000000;
             margin-bottom: 6px;
@@ -104,7 +169,7 @@
         }
 
         .vtc-title {
-            font-size: 1.35rem; /* Standardized to match target headers */
+            font-size: 1.35rem;
             font-weight: bold;
             color: #000000;
             text-decoration: none;
@@ -131,18 +196,15 @@
 
         .meta-container {
             width: 100%;
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(8px);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            padding: 20px;
-            border-radius: 12px;
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 24px;
             margin-bottom: 30px;
             display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 15px;
-            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            flex-direction: column;
+            gap: 16px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+            border: 1px solid #e2e8f0;
         }
 
         .student-meta {
@@ -151,11 +213,17 @@
             gap: 12px;
         }
 
-        .student-meta input {
-            padding: 10px 16px;
-            border: 2px solid #cbd5e1;
-            border-radius: 8px;
+        .student-meta label {
             font-size: 1rem;
+            color: #0f172a;
+            white-space: nowrap;
+        }
+
+        .student-meta input {
+            padding: 8px 14px;
+            border: 1px solid #94a3b8;
+            border-radius: 8px;
+            font-size: 0.95rem;
             width: 280px;
             outline: none;
             background-color: white;
@@ -200,16 +268,18 @@
 
         .instruction-tag {
             font-size: 0.95rem;
-            color: var(--text-muted);
-            font-weight: 600;
-            background: #f8fafc;
-            padding: 8px 16px;
-            border-radius: 6px;
-            border: 1px solid #e2e8f0;
-            line-height: 1.4;
-            margin-bottom: 14px;
-            width: fit-content;
+            color: #1e3a8a;
+            font-weight: 500;
+            background: #eff6ff;
+            padding: 10px 20px;
+            border-radius: 20px;
+            border: 1px solid #bfdbfe;
+            line-height: 1.5;
+            width: 100%;
             text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
 
         .situation-card {
@@ -227,7 +297,7 @@
 
         .sit-desc {
             font-size: 1.2rem;
-            line-height: 1.8;
+            line-height: 1.9;
             margin-bottom: 12px;
             color: #1e293b;
             background: #ffffff;
@@ -237,17 +307,29 @@
             border-left: 5px solid var(--primary);
         }
 
+        .shaded-vocab {
+            background-color: var(--target-shade-bg);
+            border: 1px solid var(--target-shade-border);
+            padding: 3px 8px;
+            border-radius: 6px;
+            margin: 0 2px;
+            display: inline-block;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+        }
+
         .clickable-word {
             position: relative;
             cursor: pointer;
-            padding: 0 4px;
+            padding: 1px 4px;
             border-radius: 4px;
             transition: all 0.2s;
             display: inline-block;
-            font-weight: 600;
+            font-weight: 700;
+            color: #1e1b4b;
         }
         .clickable-word:hover {
-            background-color: #cbd5e1;
+            background-color: #fde047;
+            color: #000000;
         }
 
         .word-tooltip {
@@ -298,23 +380,6 @@
         .syl-c2 { color: var(--syl3); }
         .syl-c3 { color: var(--syl4); }
 
-        /* Silent Letter Formatting Profile */
-        .silent {
-            opacity: 0.45;
-            font-style: italic;
-            position: relative;
-        }
-        .silent::after {
-            content: ".";
-            position: absolute;
-            bottom: -5px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 0.8rem;
-            line-height: 0;
-            opacity: 0.5;
-        }
-
         .btn-word-mic {
             background: #4f46e5;
             color: white;
@@ -332,6 +397,38 @@
         }
         .btn-word-mic:hover { background: #6366f1; }
         .btn-word-mic.recording { background: #dc2626; }
+        .btn-word-mic.feedback-correct {
+            background: #16a34a;
+            border: 1.5px solid #ffffff;
+            box-shadow: 0 0 0 1px #0f172a;
+        }
+        .btn-word-mic.feedback-correct:hover { background: #15803d; }
+        .btn-word-mic.feedback-incorrect {
+            background: #dc2626;
+            border: 1.5px solid #ffffff;
+            box-shadow: 0 0 0 1px #0f172a;
+        }
+        .btn-word-mic.feedback-incorrect:hover { background: #b91c1c; }
+
+        .btn-tts-input {
+            background: #f1f5f9;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        .btn-tts-input:hover {
+            background: #e0e7ff;
+            border-color: #818cf8;
+            transform: scale(1.05);
+        }
 
         .word-correct {
             color: #16a34a !important;
@@ -375,7 +472,6 @@
             font-weight: 700;
             font-size: 1.15rem;
         }
-        .label-heading span { text-decoration: underline; }
 
         .bullet-input-group {
             display: flex;
@@ -465,7 +561,6 @@
             border-color: #ef4444;
         }
 
-        /* --- FLOATING TRANSITION SHORTCUT --- */
         .nav-floating-btn {
             position: fixed;
             bottom: 30px;
@@ -491,7 +586,6 @@
             box-shadow: 0 14px 30px rgba(79, 70, 229, 0.45);
         }
 
-        /* --- PAGE 2 SUITE STYLING --- */
         .list-container {
             width: 100%;
             display: flex;
@@ -534,6 +628,8 @@
             transition: all 0.2s;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
             width: 100%;
+            word-break: break-word;
+            overflow-wrap: anywhere;
         }
 
         .word-row:hover {
@@ -553,6 +649,7 @@
             align-items: center;
             justify-content: center;
             border-radius: 50%;
+            flex-shrink: 0;
         }
 
         .star-container {
@@ -561,6 +658,7 @@
             color: #cbd5e1;
             user-select: none;
             transition: transform 0.15s ease, color 0.2s ease;
+            flex-shrink: 0;
         }
         .star-container:hover { transform: scale(1.2); }
         .star-container.starred { color: #f59e0b; }
@@ -570,60 +668,79 @@
             flex-direction: column;
             gap: 6px;
             cursor: pointer;
+            min-width: 0;
         }
 
         .word-text-wrapper {
             display: flex;
             align-items: center;
             gap: 12px;
+            flex-wrap: wrap;
         }
 
         .word-text {
             font-size: 1.4rem;
             font-weight: 700;
-            color: #1e293b;
             letter-spacing: -0.3px;
         }
         
         .click-audio-badge {
-            font-size: 0.75rem;
-            color: #64748b;
-            background: #f1f5f9;
-            padding: 2px 8px;
-            border-radius: 4px;
-            font-weight: 500;
+            font-size: 1rem;
+            line-height: 1;
         }
 
-        .syllable-hint, .chinese-hint, .example-sentence-hint {
-            font-size: 1.05rem;
-            font-weight: 600;
+        .meaning-example-box {
             display: none;
-            padding: 8px 14px;
-            border-radius: 8px;
-            width: fit-content;
-            margin-top: 4px;
-            animation: p2FadeIn 0.25s ease-out;
-        }
-
-        .syllable-hint {
-            border-left: 4px solid #eab308;
+            margin-top: 10px;
+            padding: 12px 16px;
             background: #f8fafc;
-            letter-spacing: 1px;
+            border-left: 4px solid #6366f1;
+            border-radius: 10px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+            animation: p2FadeIn 0.25s ease-out;
+            width: 100%;
         }
 
-        .chinese-hint {
+        .meaning-example-box.show {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .meaning-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .pos-tag {
+            color: #2563eb;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .meaning-text {
+            font-size: 1.1rem;
+            font-weight: 700;
             color: #047857;
-            background: #f0fdf4;
-            border-left: 4px solid #10b981;
         }
 
-        .example-sentence-hint {
+        .example-line {
+            font-size: 1rem;
+            line-height: 1.5;
             color: #1e1b4b;
-            background: #f5f3ff;
-            border-left: 4px solid #8b5cf6;
-            font-weight: 500;
-            font-style: italic;
-            max-width: 90%;
+        }
+
+        .example-label {
+            font-weight: 400;
+            color: #1e293b;
+            margin-right: 4px;
+        }
+
+        .example-text {
+            font-weight: 400;
+            color: #1e1b4b;
         }
 
         @keyframes p2FadeIn {
@@ -640,6 +757,7 @@
             display: flex;
             gap: 10px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         .actions button {
@@ -654,10 +772,6 @@
             gap: 8px;
             transition: all 0.2s;
         }
-
-        .btn-hint { background-color: var(--p2-warning-light); color: #92400e; }
-        .btn-hint:hover { background-color: #fef3c7; }
-        .btn-hint.active { background-color: #92400e; color: white; }
 
         .btn-example { background-color: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe; }
         .btn-example:hover { background-color: #ede9fe; }
@@ -690,6 +804,7 @@
 
         .status-badge.correct { background-color: var(--p2-success-light); color: var(--p2-success); display: inline-block; }
         .status-badge.incorrect { background-color: var(--p2-danger-light); color: var(--p2-danger); display: inline-block; }
+        .status-badge.warning { background-color: #fef3c7; color: #d97706; display: inline-block; }
 
         .transcript-feedback {
             font-size: 0.85rem;
@@ -698,7 +813,6 @@
             font-weight: 500;
         }
 
-        /* --- UNIFIED ASSESSMENT REMARK BOXES --- */
         .assessment-remark-wrapper {
             width: 100%;
             margin-top: 25px;
@@ -729,8 +843,8 @@
             right: 0;
             background: rgba(255, 255, 255, 0.92);
             backdrop-filter: blur(12px);
-            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.04);
-            padding: 20px;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.06);
+            padding: 16px 20px;
             display: flex;
             justify-content: center;
             align-items: center;
@@ -742,7 +856,7 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            gap: 30px;
+            gap: 20px;
             width: 100%;
             max-width: 950px;
         }
@@ -750,13 +864,14 @@
         .btn-report {
             background: linear-gradient(135deg, var(--p2-success) 0%, #047857 100%);
             color: white;
-            padding: 14px 30px;
+            padding: 12px 24px;
             font-size: 1rem;
             border: none;
             border-radius: 8px;
             font-weight: 700;
             cursor: pointer;
             box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);
+            white-space: nowrap;
         }
         .btn-report:hover {
             box-shadow: 0 6px 20px rgba(5, 150, 105, 0.35);
@@ -765,34 +880,169 @@
         .progress-text {
             font-weight: 700;
             color: #1e293b;
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             background: #e2e8f0;
-            padding: 8px 20px;
+            padding: 8px 18px;
             border-radius: 30px;
+            white-space: nowrap;
         }
 
         .btn-to-tasks {
             background-color: #64748b;
             color: white;
-            padding: 12px 22px;
+            padding: 12px 20px;
             border: none;
             border-radius: 8px;
             font-weight: 600;
             cursor: pointer;
             font-size: 0.95rem;
+            white-space: nowrap;
         }
         .btn-to-tasks:hover { background-color: #475569; }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px 12px 140px 12px;
+            }
+
+            .vtc-institution { font-size: 1.1rem; }
+            .vtc-programme { font-size: 1rem; }
+            .vtc-module, .vtc-assignment, .vtc-title { font-size: 1.15rem; }
+
+            .meta-container, .p2-setup-box {
+                padding: 14px;
+            }
+
+            .student-meta, .p2-meta-fields {
+                flex-direction: column;
+                align-items: flex-start;
+                width: 100%;
+            }
+
+            .student-meta input, .p2-setup-box input {
+                width: 100%;
+            }
+
+            .section-row {
+                flex-direction: column;
+            }
+
+            .right-hint-sidebar {
+                width: 100%;
+                border-left: none;
+                border-top: 1px dashed #cbd5e1;
+                padding: 14px;
+            }
+
+            .hint-pointer-tag::before {
+                display: none;
+            }
+
+            .word-row {
+                grid-template-columns: 36px 24px 1fr;
+                grid-template-areas: 
+                    "idx star word"
+                    "actions actions actions";
+                padding: 14px 16px;
+                gap: 10px 12px;
+            }
+
+            .word-index {
+                grid-area: idx;
+                width: 32px;
+                height: 32px;
+                font-size: 0.95rem;
+            }
+
+            .star-container {
+                grid-area: star;
+                font-size: 1.4rem;
+                display: flex;
+                align-items: center;
+            }
+
+            .word-main {
+                grid-area: word;
+            }
+
+            .actions {
+                grid-area: actions;
+                width: 100%;
+                justify-content: flex-start;
+                flex-wrap: wrap;
+                border-top: 1px solid #f1f5f9;
+                padding-top: 10px;
+                margin-top: 2px;
+            }
+
+            .actions button {
+                flex: 1;
+                min-width: 130px;
+                justify-content: center;
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+
+            .p2-footer-action-bar {
+                padding: 12px 14px;
+            }
+
+            .p2-footer-buttons-row {
+                flex-direction: column;
+                gap: 8px;
+                width: 100%;
+            }
+
+            .btn-to-tasks, .btn-report, .progress-text {
+                width: 100%;
+                text-align: center;
+            }
+
+            .progress-text {
+                order: -1;
+                font-size: 0.95rem;
+                padding: 6px 12px;
+            }
+
+            .nav-floating-btn {
+                bottom: 20px;
+                right: 15px;
+                padding: 12px 20px;
+                font-size: 0.9rem;
+            }
+
+            .p2-assessment-disclaimer-wrapper {
+                margin-bottom: 220px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .word-text {
+                font-size: 1.2rem;
+            }
+
+            .category-heading {
+                font-size: 1.25rem;
+            }
+
+            .sit-desc {
+                font-size: 1.05rem;
+                padding: 14px;
+            }
+        }
     </style>
 </head>
 <body>
+
+    <div id="toast" class="toast-notification"></div>
 
     <div id="page1" class="page-view active">
         
         <div class="vtc-header">
             <div class="vtc-institution">Vocational Training Council</div>
             <div class="vtc-programme">Diploma of Foundation Studies</div>
-            <div class="vtc-module">Vocational English IV: Oral Presentation (LAN3109F)</div>
-            <div class="vtc-assignment">Assignment – Reassessment (2025-2026)</div>
+            <div class="vtc-module">Vocational English IV: Oral Presentation (LAN3109)</div>
+            <div class="vtc-assignment">Assignment (2026-2027)</div>
             <div class="vtc-title">Revision Task Sheet</div>
         </div>
 
@@ -808,71 +1058,87 @@
         <div class="meta-container">
             <div class="student-meta">
                 <label for="studentName"><strong>Student Name:</strong></label>
-                <input type="text" id="studentName" placeholder="Type full name..." oninput="syncStudentName(this.value)">
+                <input type="text" id="studentName" placeholder="" oninput="syncStudentName(this.value)">
+            </div>
+            <div class="instruction-tag">
+                <span style="font-size: 1.2rem; flex-shrink:0;">🗣️</span>
+                <span>Click the vocabulary items shaded in yellow to listen to and practise their pronunciations.</span>
             </div>
         </div>
 
         <div class="situation-card" id="card_s1">
             <h2 class="sit-title">Situation 1</h2>
             <p class="sit-desc" id="desc1"></p>
-            
-            <div class="instruction-tag">
-                🗣️ Click any word above to listen to and practise its pronunciation.
-            </div>
 
             <div class="workspace-box">
                 <div class="section-row">
                     <div class="left-content">
-                        <div class="label-heading">Why <span>join?</span>*</div>
+                        <div class="label-heading">Why join?*</div>
                         <div class="bullet-input-group">
+                            <button type="button" class="btn-tts-input" onclick="speakInput('s1_q1')" title="Listen to text">🔊</button>
                             <span class="bullet-point">•</span>
-                            <textarea id="s1_q1" rows="1" placeholder="Reason 1..." oninput="handleTyping(this)"></textarea>
+                            <div style="width: 100%;">
+                                <textarea id="s1_q1" rows="1" placeholder="Reason 1..." spellcheck="true" oninput="handleTyping(this)"></textarea>
+                                <div class="spell-suggestions" id="spell-s1_q1"></div>
+                            </div>
                         </div>
                         <div class="bullet-input-group">
+                            <button type="button" class="btn-tts-input" onclick="speakInput('s1_q2')" title="Listen to text">🔊</button>
                             <span class="bullet-point">•</span>
-                            <textarea id="s1_q2" rows="1" placeholder="Reason 2..." oninput="handleTyping(this)"></textarea>
+                            <div style="width: 100%;">
+                                <textarea id="s1_q2" rows="1" placeholder="Reason 2..." spellcheck="true" oninput="handleTyping(this)"></textarea>
+                                <div class="spell-suggestions" id="spell-s1_q2"></div>
+                            </div>
                         </div>
                     </div>
                     <div class="right-hint-sidebar">
-                        <div class="hint-pointer-tag yellow-tag">What are the benefits of joining the event?</div>
+                        <div class="hint-pointer-tag yellow-tag">What are the benefits of joining the class?</div>
                     </div>
                 </div>
                 <div class="section-row">
                     <div class="left-content">
                         <div class="label-heading">Special offer:</div>
                         <div class="bullet-input-group">
-                            <textarea id="s1_offer" rows="2" placeholder="Describe special promotion specifics..." oninput="handleTyping(this)"></textarea>
+                            <button type="button" class="btn-tts-input" onclick="speakInput('s1_offer')" title="Listen to text">🔊</button>
+                            <div style="width: 100%;">
+                                <textarea id="s1_offer" rows="2" placeholder="" spellcheck="true" oninput="handleTyping(this)"></textarea>
+                                <div class="spell-suggestions" id="spell-s1_offer"></div>
+                            </div>
                         </div>
                     </div>
                     <div class="right-hint-sidebar">
-                        <div class="hint-pointer-tag purple-tag">What special offer would motivate the target group to join the event?</div>
+                        <div class="hint-pointer-tag purple-tag">What special offer would motivate the target group to join the class?</div>
                     </div>
                 </div>
             </div>
             <div class="card-actions-footer">
-                <button class="btn-local-clear" onclick="clearSituation('s1')">🔄 Clear Situation 1</button>
+                <button class="btn-local-clear" id="btnClear_s1" onclick="clearSituation('s1')">🔄 Clear Situation 1</button>
             </div>
         </div>
 
         <div class="situation-card" id="card_s2">
             <h2 class="sit-title">Situation 2</h2>
             <p class="sit-desc" id="desc2"></p>
-            
-            <div class="instruction-tag">
-                🗣️ Click any word above to listen to and practise its pronunciation.
-            </div>
 
             <div class="workspace-box">
                 <div class="section-row">
                     <div class="left-content">
-                        <div class="label-heading">Why <span>join?</span>*</div>
+                        <div class="label-heading">Why join?*</div>
                         <div class="bullet-input-group">
+                            <button type="button" class="btn-tts-input" onclick="speakInput('s2_q1')" title="Listen to text">🔊</button>
                             <span class="bullet-point">•</span>
-                            <textarea id="s2_q1" rows="1" placeholder="Reason 1..." oninput="handleTyping(this)"></textarea>
+                            <div style="width: 100%;">
+                                <textarea id="s2_q1" rows="1" placeholder="Reason 1..." spellcheck="true" oninput="handleTyping(this)"></textarea>
+                                <div class="spell-suggestions" id="spell-s2_q1"></div>
+                            </div>
                         </div>
                         <div class="bullet-input-group">
+                            <button type="button" class="btn-tts-input" onclick="speakInput('s2_q2')" title="Listen to text">🔊</button>
                             <span class="bullet-point">•</span>
-                            <textarea id="s2_q2" rows="1" placeholder="Reason 2..." oninput="handleTyping(this)"></textarea>
+                            <div style="width: 100%;">
+                                <textarea id="s2_q2" rows="1" placeholder="Reason 2..." spellcheck="true" oninput="handleTyping(this)"></textarea>
+                                <div class="spell-suggestions" id="spell-s2_q2"></div>
+                            </div>
                         </div>
                     </div>
                     <div class="right-hint-sidebar">
@@ -883,7 +1149,11 @@
                     <div class="left-content">
                         <div class="label-heading">Special offer:</div>
                         <div class="bullet-input-group">
-                            <textarea id="s2_offer" rows="2" placeholder="Describe special promotion specifics..." oninput="handleTyping(this)"></textarea>
+                            <button type="button" class="btn-tts-input" onclick="speakInput('s2_offer')" title="Listen to text">🔊</button>
+                            <div style="width: 100%;">
+                                <textarea id="s2_offer" rows="2" placeholder="" spellcheck="true" oninput="handleTyping(this)"></textarea>
+                                <div class="spell-suggestions" id="spell-s2_offer"></div>
+                            </div>
                         </div>
                     </div>
                     <div class="right-hint-sidebar">
@@ -892,13 +1162,13 @@
                 </div>
             </div>
             <div class="card-actions-footer">
-                <button class="btn-local-clear" onclick="clearSituation('s2')">🔄 Clear Situation 2</button>
+                <button class="btn-local-clear" id="btnClear_s2" onclick="clearSituation('s2')">🔄 Clear Situation 2</button>
             </div>
         </div>
 
         <div class="assessment-remark-wrapper">
             <div class="assessment-remark-box">
-                *In the Assignment, one reason for joining the event/workshop is provided. You are required to give an additional reason and suggest a special offer for the potential participants while delivering the hotline message.
+                *In the Assignment, one reason for joining the class/workshop is provided. You are required to give an additional reason and suggest a special offer for the potential participants while delivering the hotline message.
             </div>
         </div>
 
@@ -907,21 +1177,20 @@
         </button>
     </div>
 
-
     <div id="page2" class="page-view">
         
         <div class="vtc-header">
             <div class="vtc-institution">Vocational Training Council</div>
             <div class="vtc-programme">Diploma of Foundation Studies</div>
-            <div class="vtc-module">Vocational English IV: Oral Presentation (LAN3109F)</div>
-            <div class="vtc-assignment">Assignment – Reassessment (2025-2026)</div>
+            <div class="vtc-module">Vocational English IV: Oral Presentation (LAN3109)</div>
+            <div class="vtc-assignment">Assignment (2026-2027)</div>
             <div class="vtc-title">Revision Task Sheet</div>
         </div>
 
         <div class="p2-setup-box">
             <div class="p2-meta-fields">
                 <label for="studentNameP2"><strong>Student Name:</strong></label>
-                <input type="text" id="studentNameP2" placeholder="Type full name..." oninput="syncStudentName(this.value)">
+                <input type="text" id="studentNameP2" placeholder="" oninput="syncStudentName(this.value)">
             </div>
         </div>
 
@@ -942,8 +1211,252 @@
         </div>
     </div>
 
-
     <script>
+        const validEnglishDictionary = new Set([
+            "assistant", "assistants", "booking", "bookings", "business", "businesses", "centre", "centres",
+            "center", "centers", "cream", "creams", "customer", "customers", "delivery", "deliveries",
+            "early", "bird", "early bird", "enrolment", "enrolments", "enrollment", "enrollments",
+            "enquiry", "enquiries", "inquiry", "inquiries", "fee", "fees", "fitness", "hour", "hours",
+            "information", "info", "ingredient", "ingredients", "instructor", "instructors", "member",
+            "members", "membership", "month", "months", "opening", "openings", "option", "options",
+            "participant", "participants", "period", "periods", "plan", "plans", "registration",
+            "registrations", "reservation", "reservations", "road", "roads", "scent", "scents",
+            "session", "sessions", "street", "streets", "webpage", "webpages", "website", "websites",
+            "workout", "workouts", "available", "experienced", "healthy", "limited", "natural",
+            "professional", "suitable", "tailored", "choose", "chooses", "choosing", "chose", "chosen",
+            "click", "clicks", "clicking", "clicked", "enrol", "enrols", "enrolling", "enrolled",
+            "enroll", "enrolls", "enrolling", "select", "selects", "selecting", "selected", "type",
+            "types", "typing", "typed", "view", "views", "viewing", "viewed", "enough", "every",
+            "first", "own", "class", "classes", "workshop", "workshops", "chill", "fit", "wellness",
+            "lab", "hand", "marketing", "promotion", "officer", "officers", "record", "records",
+            "recording", "recorded", "hotline", "hotlines", "message", "messages", "english",
+            "situation", "situations", "benefits", "benefit", "target", "targets", "reason", "reasons",
+            "offer", "offers", "offering", "offered", "free", "discount", "discounts", "voucher",
+            "vouchers", "ticket", "tickets", "join", "joins", "joining", "joined", "gift", "gifts",
+            "student", "students", "buy", "buys", "buying", "bought", "get", "gets", "getting",
+            "got", "gotten", "bring", "brings", "bringing", "brought", "friend", "friends", "booth",
+            "booths", "game", "games", "prize", "prizes", "attend", "attends", "attending", "attended",
+            "receive", "receives", "receiving", "received", "enjoyable", "interesting", "good", "great",
+            "best", "is", "are", "am", "can", "could", "will", "would", "shall", "should", "may",
+            "might", "the", "a", "an", "for", "to", "and", "or", "in", "on", "at", "with", "by",
+            "from", "you", "your", "yours", "our", "ours", "their", "theirs", "this", "that", "there",
+            "here", "have", "has", "had", "be", "been", "being", "make", "makes", "making", "made",
+            "give", "gives", "giving", "given", "take", "takes", "taking", "took", "taken", "chance",
+            "chances", "opportunity", "opportunities", "experience", "experiences", "win", "wins",
+            "winning", "won", "winner", "winners", "details", "more", "happy", "happier", "happiest",
+            "water", "bottle", "bottles", "drink", "drinks", "food", "snack", "snacks", "souvenir",
+            "souvenirs", "coupon", "coupons", "bag", "bags", "towel", "towels", "umbrella", "umbrellas",
+            "pen", "pens", "pencil", "pencils", "sticker", "stickers", "card", "cards", "cardholder",
+            "cardholders", "poster", "posters", "badge", "badges", "stationery", "cheap", "cheaper",
+            "bonus", "reward", "rewards", "entry", "admission", "access", "play", "plays", "playing",
+            "played", "useful", "kids", "children", "everyone", "somebody", "anybody", "community",
+            "nice", "extra", "new", "second", "third", "one", "two", "three", "four", "five", "six",
+            "seven", "eight", "nine", "ten", "my", "these", "those", "his", "her", "hers", "its",
+            "but", "so", "because", "without", "about", "of", "if", "when", "where", "how", "why",
+            "what", "who", "which", "also", "too", "very", "most", "each", "some", "any", "all",
+            "no", "not", "only", "just", "moreover", "furthermore", "additionally", "however", "book",
+            "books", "coffee", "tea", "cup", "cups", "lunch", "dinner", "set", "key", "keys", "chain",
+            "chains", "keychain", "keychains", "mug", "mugs", "tumbler", "tumblers", "pouch", "pouches",
+            "magnet", "magnets", "bookmark", "bookmarks", "notebook", "notebooks", "folder", "folders",
+            "doll", "dolls", "plush", "plushes", "calendar", "calendars", "pass", "passes", "token",
+            "tokens", "tote", "totes", "sample", "samples", "present", "presents", "freebie", "freebies",
+            "cash", "rebate", "rebates", "deal", "deals", "percent", "off", "dollar", "dollars", "hkd",
+            "holder", "holders", "case", "cases", "lanyard", "lanyards", "strap", "straps", "tag",
+            "tags", "pack", "packs", "box", "boxes", "kit", "kits", "stamp", "stamps", "ruler",
+            "rulers", "eraser", "erasers", "sharpener", "sharpeners", "marker", "markers", "highlighter",
+            "highlighters", "pad", "pads", "memo", "memos", "sticky", "notes", "clip", "clips",
+            "paperclip", "paperclips", "container", "containers", "flask", "flasks", "cap", "caps",
+            "hat", "hats", "shirt", "shirts", "t-shirt", "tshirt", "tshirts", "wallet", "wallets",
+            "purse", "purses", "keyring", "keyrings", "charm", "charms", "pin", "pins", "decal",
+            "decals", "diary", "diaries", "journal", "journals", "file", "files", "envelope",
+            "envelopes", "postcard", "postcards", "promo", "promos", "sale", "sales", "item", "items",
+            "choice", "choices", "welcome", "please", "thank", "thanks", "register", "signup",
+            "contact", "call", "support", "save", "money", "time", "today", "tomorrow", "learn",
+            "learns", "learning", "learned", "learnt", "create", "creates", "creating", "created",
+            "enjoy", "enjoys", "enjoying", "enjoyed", "skill", "skills", "exercise", "exercises",
+            "health", "skin", "care", "skincare", "moisturize", "moisturise", "relax", "relaxing",
+            "stress", "body", "mind", "coach", "trainer", "trainers", "equipment", "trial"
+        ]);
+
+        const compoundPhraseRules = [
+            { pattern: /\bcard\s+hold(?:s|er|en)?\b/gi, wrong: "card hold", suggestions: ["cardholder", "card holder"] },
+            { pattern: /\bkey\s+hold(?:s|er)?\b/gi, wrong: "key hold", suggestions: ["keychain", "key holder"] },
+            { pattern: /\bwater\s+cup\b/gi, wrong: "water cup", suggestions: ["water bottle", "tumbler"] },
+            { pattern: /\bdiscount\s+paper\b/gi, wrong: "discount paper", suggestions: ["discount coupon", "discount voucher"] },
+            { pattern: /\bfree\s+present\b/gi, wrong: "free present", suggestions: ["free gift", "souvenir"] },
+            { pattern: /\bstep\s+by\s+step\b/gi, wrong: "step by step", suggestions: ["step-by-step"] },
+            { pattern: /\bfirst\s+come\s+first\s+serve\b/gi, wrong: "first come first serve", suggestions: ["first-come, first-served"] },
+            { pattern: /\bmember\s+card\b/gi, wrong: "member card", suggestions: ["membership card"] },
+            { pattern: /\bearlybird\b/gi, wrong: "earlybird", suggestions: ["early bird"] },
+            { pattern: /\bwork\s+out\b/gi, wrong: "work out", suggestions: ["workout"] }
+        ];
+
+        function showNotification(msg) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        function levenshteinDistance(a, b) {
+            const matrix = [];
+            for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+            for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    if (b.charAt(i - 1) === a.charAt(j - 1)) {
+                        matrix[i][j] = matrix[i - 1][j - 1];
+                    } else {
+                        matrix[i][j] = Math.min(
+                            matrix[i - 1][j - 1] + 1,
+                            matrix[i][j - 1] + 1,
+                            matrix[i - 1][j] + 1
+                        );
+                    }
+                }
+            }
+            return matrix[b.length][a.length];
+        }
+
+        function findSpellingSuggestions(misspelledWord) {
+            const cleanInput = misspelledWord.toLowerCase().trim();
+            if (cleanInput.length < 3) return [];
+
+            const collapsedInput = cleanInput.replace(/(.)\1{2,}/g, '$1$1');
+
+            const matches = [];
+            validEnglishDictionary.forEach(dictWord => {
+                const cleanDict = dictWord.toLowerCase();
+                
+                const dist1 = levenshteinDistance(cleanInput, cleanDict);
+                const dist2 = levenshteinDistance(collapsedInput, cleanDict);
+                const dist = Math.min(dist1, dist2);
+
+                let maxAllowedDist = 2;
+                if (cleanInput.length <= 4) maxAllowedDist = 1;
+                else if (cleanInput.length >= 7) maxAllowedDist = 2;
+
+                const lengthDiff = Math.abs(cleanInput.length - cleanDict.length);
+                
+                const sameFirstLetter = (cleanDict[0] === cleanInput[0]);
+                const sameFirstTwo = (cleanDict.length >= 2 && cleanInput.length >= 2 && cleanDict.slice(0, 2) === cleanInput.slice(0, 2));
+
+                if (dist <= maxAllowedDist && lengthDiff <= 2 && (sameFirstLetter || dist <= 1)) {
+                    let score = dist * 10 + lengthDiff;
+                    if (sameFirstTwo) score -= 15;
+                    else if (sameFirstLetter) score -= 8;
+
+                    matches.push({ word: dictWord, score: score, dist: dist });
+                }
+            });
+
+            matches.sort((a, b) => a.score - b.score);
+
+            const results = [];
+            matches.forEach(item => {
+                if (!results.includes(item.word) && results.length < 3) {
+                    results.push(item.word);
+                }
+            });
+            return results;
+        }
+
+        function checkSpellInTextarea(elementId) {
+            const el = document.getElementById(elementId);
+            const suggestionsDiv = document.getElementById(`spell-${elementId}`);
+            if (!el || !suggestionsDiv) return;
+
+            const text = el.value;
+            if (!text.trim()) {
+                suggestionsDiv.innerHTML = "";
+                return;
+            }
+
+            let suggestionsHTML = "";
+            let foundErrors = false;
+            const processedPhrases = new Set();
+            const checkedWordsIgnore = new Set();
+
+            compoundPhraseRules.forEach(rule => {
+                const matches = text.match(rule.pattern);
+                if (matches) {
+                    matches.forEach(matchText => {
+                        const cleanMatch = matchText.trim().toLowerCase();
+                        if (!processedPhrases.has(cleanMatch)) {
+                            processedPhrases.add(cleanMatch);
+                            foundErrors = true;
+                            
+                            cleanMatch.split(/\s+/).forEach(w => checkedWordsIgnore.add(w));
+
+                            suggestionsHTML += `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px;">`;
+                            suggestionsHTML += `<span class="spell-warning-title">⚠️ Check compound phrasing "${cleanMatch}":</span>`;
+                            rule.suggestions.forEach(sug => {
+                                suggestionsHTML += `<button type="button" class="spell-chip" onclick="applySpellCorrection('${elementId}', '${cleanMatch}', '${sug}')">👉 ${sug}</button>`;
+                            });
+                            suggestionsHTML += `</div>`;
+                        }
+                    });
+                }
+            });
+
+            const words = text.split(/[\s,.;!?]+/);
+            for (let i = 0; i < words.length - 1; i++) {
+                const w1 = words[i].trim().toLowerCase().replace(/[^a-z-]/g, "");
+                const w2 = words[i+1].trim().toLowerCase().replace(/[^a-z-]/g, "");
+                if (w1.length > 1 && w2.length > 1) {
+                    const combined = w1 + w2;
+                    const bigram = w1 + " " + w2;
+                    if (!processedPhrases.has(bigram) && validEnglishDictionary.has(combined)) {
+                        processedPhrases.add(bigram);
+                        foundErrors = true;
+                        checkedWordsIgnore.add(w1);
+                        checkedWordsIgnore.add(w2);
+
+                        suggestionsHTML += `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px;">`;
+                        suggestionsHTML += `<span class="spell-warning-title">⚠️ Check compound word "${bigram}":</span>`;
+                        suggestionsHTML += `<button type="button" class="spell-chip" onclick="applySpellCorrection('${elementId}', '${bigram}', '${combined}')">👉 ${combined}</button>`;
+                        suggestionsHTML += `</div>`;
+                    }
+                }
+            }
+
+            words.forEach(word => {
+                const cleanWord = word.trim().toLowerCase().replace(/[^a-z-]/g, "");
+                if (cleanWord.length > 2 && !validEnglishDictionary.has(cleanWord) && !checkedWordsIgnore.has(cleanWord)) {
+                    checkedWordsIgnore.add(cleanWord);
+                    foundErrors = true;
+                    const suggestions = findSpellingSuggestions(cleanWord);
+                    
+                    suggestionsHTML += `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:4px;">`;
+                    if (suggestions.length > 0) {
+                        suggestionsHTML += `<span class="spell-warning-title">⚠️ Spelling suggestion for "${cleanWord}":</span>`;
+                        suggestions.forEach(sug => {
+                            suggestionsHTML += `<button type="button" class="spell-chip" onclick="applySpellCorrection('${elementId}', '${cleanWord}', '${sug}')">👉 ${sug}</button>`;
+                        });
+                    } else {
+                        suggestionsHTML += `<span class="spell-warning-title">⚠️ Verify spelling: "${cleanWord}"</span>`;
+                    }
+                    suggestionsHTML += `</div>`;
+                }
+            });
+
+            suggestionsDiv.innerHTML = foundErrors ? suggestionsHTML : "";
+        }
+
+        function applySpellCorrection(elementId, wrongWord, correctedWord) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const escaped = wrongWord.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+            const regex = new RegExp(`\\b${escaped}\\b`, "gi");
+            el.value = el.value.replace(regex, correctedWord);
+            saveData(elementId, el.value);
+            checkSpellInTextarea(elementId);
+        }
+
         function navigateToPage(pageId) {
             document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active'));
             document.getElementById(pageId).classList.add('active');
@@ -956,86 +1469,124 @@
             saveData('studentName', val);
         }
 
-        // --- Page 1 Syllables + Silent Letter Handling ---
+        function speakInput(inputId) {
+            const el = document.getElementById(inputId);
+            if (!el) return;
+            const text = el.value.trim();
+            if (text.length > 0) {
+                triggerAudioPronounce(text);
+            } else {
+                triggerAudioPronounce("Please enter text first.");
+            }
+        }
+
         const syllableDictionary = {
-            "project": ["proj", "ect"], 
-            "officer": ["of", "fi", "cer"], 
-            "harbour": ["har", "b<span class='silent'>o</span>ur"],
-            "record": ["rec", "ord"], 
-            "hotline": ["hot", "line"], 
-            "message": ["mes", "sage"],
-            "english": ["eng", "lish"], 
-            "promotion": ["pro", "mo", "tion"], 
-            "easter": ["eas", "ter"],
-            "market": ["mar", "ket"], 
-            "marketing": ["mar", "ket", "ing"], 
-            "workshop": ["work", "shop"],
-            "situation": ["sit", "u", "a", "tion"], 
-            "benefits": ["ben", "e", "fits"], 
-            "joining": ["join", "ing"],
-            "event": ["e", "vent"], 
-            "special": ["spe", "cial"], 
-            "motivate": ["mo", "ti", "va<span class='silent'>e</span>"], 
-            "target": ["tar", "get"]
+            "marketing": ["ˈmar", "ke", "ting"],
+            "officer": ["ˈof", "fi", "cer"],
+            "chill": ["ˈchill"],
+            "fit": ["ˈfit"],
+            "centre": ["ˈcen", "tre"],
+            "fitness": ["ˈfit", "ness"],
+            "for": ["ˈfor"],
+            "all": ["ˈall"],
+            "promotion": ["pro", "ˈmo", "tion"],
+            "the": ["ˈthe"],
+            "wellness": ["ˈwell", "ness"],
+            "lab": ["ˈlab"],
+            "hand": ["ˈhand"],
+            "cream": ["ˈcream"],
+            "workshop": ["ˈwork", "shop"],
+            "record": ["ˈre", "cord"], 
+            "hotline": ["ˈhot", "line"], 
+            "message": ["ˈmes", "sage"],
+            "english": ["ˈeng", "lish"], 
+            "situation": ["si", "tu", "ˈa", "tion"], 
+            "benefits": ["ˈbe", "ne", "fits"], 
+            "joining": ["ˈjoi", "ning"],
+            "class": ["ˈclass"],
+            "special": ["ˈspe", "cial"], 
+            "motivate": ["ˈmo", "ti", "vate"], 
+            "target": ["ˈtar", "get"]
         };
 
-        const rawTextSituation1 = "You are a Project Officer at Harbour Mall. You need to record a hotline message in English about a new promotion: Easter Market.";
-        const rawTextSituation2 = "You are a Marketing Officer at Maker House. You need to record a hotline message in English about a new promotion: Toy-making Workshop.";
+        const situation1Data = [
+            { text: "You are a " },
+            { text: "Marketing Officer", isTarget: true },
+            { text: " at " },
+            { text: "Chill Fit Centre", isTarget: true },
+            { text: ". You need to record a hotline message in English about a new promotion: " },
+            { text: "Fitness for All", isTarget: true },
+            { text: "." }
+        ];
 
-        // --- Page 2 Vocabulary Datasets ---
+        const situation2Data = [
+            { text: "You are a " },
+            { text: "Promotion Officer", isTarget: true },
+            { text: " at " },
+            { text: "The Wellness Lab", isTarget: true },
+            { text: ". You need to record a hotline message in English about a new promotion: " },
+            { text: "Hand Cream Workshop", isTarget: true },
+            { text: "." }
+        ];
+
         const vocabularyData = [
-            { word: "activity", syllables: ["ac", "tiv", "i", "ty"], ch: "活動", cat: "Nouns / Noun phrases", sentence: "We have an exciting activity for you today." },
-            { word: "business", syllables: ["busi", "<span class='silent'>e</span>ness"], ch: "商業/生意", cat: "Nouns / Noun phrases", sentence: "He wants to start a small business soon." },
-            { word: "crafting", syllables: ["craft", "ing"], ch: "手工藝製作", cat: "Nouns / Noun phrases", sentence: "She enjoys crafting handmade gifts for her friends." },
-            { word: "egg hunt", syllables: ["egg", " ", "hunt"], ch: "尋找復活節彩蛋活動", cat: "Nouns / Noun phrases", sentence: "Children love the Easter egg hunt every year." },
-            { word: "event", syllables: ["e", "vent"], ch: "活動/盛事", cat: "Nouns / Noun phrases", sentence: "This event will start at 2 p.m. tomorrow." },
-            { word: "family", syllables: ["fam", "i<span class='silent'>ly</span>"], ch: "家庭/家人", cat: "Nouns / Noun phrases", sentence: "Please bring your family to our party." },
-            { word: "fee", syllables: ["fee"], ch: "費用", cat: "Nouns / Noun phrases", sentence: "You must pay an entry fee of ten dollars." },
-            { word: "guidance", syllables: ["guid", "an<span class='silent'>c</span>e"], ch: "指導/引導", cat: "Nouns / Noun phrases", sentence: "The teacher gives clear guidance to all students." },
-            { word: "help desk", syllables: ["help", " ", "desk"], ch: "服務台/諮詢處", cat: "Nouns / Noun phrases", sentence: "You can ask for a map at the help desk." },
-            { word: "homepage", syllables: ["home", "pa<span class='silent'>g</span>e"], ch: "首頁", cat: "Nouns / Noun phrases", sentence: "Please visit our homepage to read the updates." },
-            { word: "hop race", syllables: ["hop", " ", "ra<span class='silent'>c</span>e"], ch: "跳躍比賽", cat: "Nouns / Noun phrases", sentence: "The fun hop race is about to begin." },
-            { word: "hour", syllables: ["<span class='silent'>h</span>our"], ch: "小時", cat: "Nouns / Noun phrases", sentence: "The workshop lasts for one hour." },
-            { word: "market", syllables: ["mar", "ket"], ch: "市場", cat: "Nouns / Noun phrases", sentence: "We can buy fresh fruit at the weekend market." },
-            { word: "member", syllables: ["mem", "ber"], ch: "會員/成員", cat: "Nouns / Noun phrases", sentence: "Every member can get a free gift today." },
-            { word: "music", syllables: ["mu", "sic"], ch: "音樂", cat: "Nouns / Noun phrases", sentence: "I like listening to pop music when I study." },
-            { word: "office", syllables: ["of", "fi<span class='silent'>c</span>e"], ch: "辦公室", cat: "Nouns / Noun phrases", sentence: "Our main office is on the third floor." },
-            { word: "opening", syllables: ["o", "pen", "ing"], ch: "開幕/開放時間", cat: "Nouns / Noun phrases", sentence: "The opening of the new shop is next Monday." },
-            { word: "paper", syllables: ["pa", "per"], ch: "紙張", cat: "Nouns / Noun phrases", sentence: "Use this clean piece of paper to draw a picture." },
-            { word: "participant", syllables: ["par", "tic", "i", "pant"], ch: "參與者", cat: "Nouns / Noun phrases", sentence: "Each participant will receive a certificate." },
-            { word: "performance", syllables: ["per", "form", "an<span class='silent'>c</span>e"], ch: "表演/表現", cat: "Nouns / Noun phrases", sentence: "The dance performance was very exciting." },
-            { word: "period", syllables: ["pe", "ri", "od"], ch: "期間/一段時間", cat: "Nouns / Noun phrases", sentence: "The promotion period runs from Monday to Friday." },
-            { word: "person", syllables: ["per", "son"], ch: "人", cat: "Nouns / Noun phrases", sentence: "Only one person can enter the room at a time." },
-            { word: "promotion", syllables: ["pro", "mo", "tion"], ch: "推廣/促銷", cat: "Nouns / Noun phrases", sentence: "Don't miss our special Easter promotion this week." },
-            { word: "session", syllables: ["ses", "sion"], ch: "環節/場次", cat: "Nouns / Noun phrases", sentence: "The morning session will focus on design." },
-            { word: "shop", syllables: ["shop"], ch: "商店", cat: "Nouns / Noun phrases", sentence: "You can buy handmade toys at this shop." },
-            { word: "skill", syllables: ["skill"], ch: "技能/技巧", cat: "Nouns / Noun phrases", sentence: "This workshop will help you learn a new skill." },
-            { word: "surprise", syllables: ["sur", "pri<span class='silent'>s</span>e"], ch: "驚喜", cat: "Nouns / Noun phrases", sentence: "We have a special surprise for our guests." },
-            { word: "team", syllables: ["team"], ch: "團隊", cat: "Nouns / Noun phrases", sentence: "Our project team works hard every day." },
-            { word: "toy", syllables: ["toy"], ch: "玩具", cat: "Nouns / Noun phrases", sentence: "This wooden toy is safe for children to play with." },
-            { word: "website", syllables: ["web", "site"], ch: "網站", cat: "Nouns / Noun phrases", sentence: "Check our website for more details about the event." },
-            { word: "week", syllables: ["week"], ch: "星期/周", cat: "Nouns / Noun phrases", sentence: "The course will finish by next week." },
-            { word: "workshop", syllables: ["work", "shop"], ch: "工作坊/研討會", cat: "Nouns / Noun phrases", sentence: "Please join our creative toy-making workshop." },
-            
-            { word: "colourful", syllables: ["col", "our", "ful"], ch: "色彩繽紛的", cat: "Adjectives", sentence: "She painted a colourful picture for the wall." },
-            { word: "creative", syllables: ["cre", "a", "ti<span class='silent'>v</span>e"], ch: "有創意的", cat: "Adjectives", sentence: "We welcome any creative ideas for this project." },
-            { word: "exciting", syllables: ["ex", "cit", "ing"], ch: "令人興奮的", cat: "Adjectives", sentence: "It is an exciting match to watch." },
-            { word: "festive", syllables: ["fes", "ti<span class='silent'>v</span>e"], ch: "節日的/喜慶的", cat: "Adjectives", sentence: "The mall has a very festive atmosphere during Christmas." },
-            { word: "fun", syllables: ["fun"], ch: "有趣的", cat: "Adjectives", sentence: "Playing team games is a fun way to learn." },
-            { word: "live", syllables: ["li<span class='silent'>v</span>e"], ch: "現場的/直播的", cat: "Adjectives", sentence: "There will be a live music show tonight." },
-            { word: "special", syllables: ["spe", "cial"], ch: "特別的", cat: "Adjectives", sentence: "We have a special discount for members." },
-            { word: "step-by-step", syllables: ["step", "-", "by", "-", "step"], ch: "按部就班的/循序漸進的", cat: "Adjectives", sentence: "Follow the step-by-step guide to make your toy." },
-            { word: "upcoming", syllables: ["up", "com", "ing"], ch: "即將到來的", cat: "Adjectives", sentence: "Details of the upcoming workshop are online." },
-            { word: "wooden", syllables: ["wood", "en"], ch: "木製的", cat: "Adjectives", sentence: "He bought a simple wooden chair for his room." },
-            
-            { word: "choose", syllables: ["choo<span class='silent'>s</span>e"], ch: "選擇", cat: "Verbs / Phrasal verbs", sentence: "You can choose your favourite colour from the list." },
-            { word: "click", syllables: ["clic<span class='silent'>k</span>"], ch: "點擊", cat: "Verbs / Phrasal verbs", sentence: "Click the link below to sign up." },
-            { word: "create", syllables: ["cre", "a<span class='silent'>t</span>e"], ch: "創造/製作", cat: "Verbs / Phrasal verbs", sentence: "We can create a beautiful poster together." },
-            { word: "enjoy", syllables: ["en", "joy"], ch: "享受/喜歡", cat: "Verbs / Phrasal verbs", sentence: "I hope you enjoy this wonderful event." },
-            { word: "learn", syllables: ["learn"], ch: "學習", cat: "Verbs / Phrasal verbs", sentence: "You can learn how to make toys here." },
-            { word: "select", syllables: ["se", "lect"], ch: "挑選/選擇", cat: "Verbs / Phrasal verbs", sentence: "Please select the correct option on the screen." },
-            { word: "view", syllables: ["view"], ch: "觀看/檢視", cat: "Verbs / Phrasal verbs", sentence: "You can view the photo gallery online." },
-            { word: "visit", syllables: ["vis", "it"], ch: "造訪/參觀", cat: "Verbs / Phrasal verbs", sentence: "Remember to visit our new shop this weekend." }
+            // Nouns / Noun phrases (1 - 32)
+            { word: "assistant", syllables: ["as", "ˈsis", "tant"], ch: "助理/助手", cat: "Nouns / Noun phrases", sentence: "The studio assistant will help you prepare the tools. (工作室助理會協助你準備工具。)" },
+            { word: "booking", syllables: ["ˈboo", "king"], ch: "預訂/預約", cat: "Nouns / Noun phrases", sentence: "You can make an online booking on our website. (你可以在我們的網站進行網上預約。)" },
+            { word: "business", syllables: ["ˈbu", "si", "ness"], ch: "商業/生意", cat: "Nouns / Noun phrases", sentence: "Our fitness centre is open for business every day. (我們的健身中心每天照常營業。)" },
+            { word: "centre", syllables: ["ˈcen", "tre"], ch: "中心", cat: "Nouns / Noun phrases", sentence: "Chill Fit Centre is located near the MTR station. (Chill Fit 中心位於港鐵站附近。)" },
+            { word: "cream", syllables: ["ˈcream"], ch: "護手霜/乳霜", cat: "Nouns / Noun phrases", sentence: "This natural hand cream keeps your skin soft. (這款天然護手霜能保持你的肌膚柔嫩。)" },
+            { word: "customer", syllables: ["ˈcus", "to", "mer"], ch: "顧客", cat: "Nouns / Noun phrases", sentence: "Every new customer will receive a welcome gift. (每位新顧客都會收到一份迎新禮品。)" },
+            { word: "delivery", syllables: ["de", "ˈli", "ve", "ry"], ch: "送貨/派送", cat: "Nouns / Noun phrases", sentence: "We offer free delivery for orders over $300. (凡購物滿300元，我們提供免費送貨服務。)" },
+            { word: "early bird", syllables: ["ˈear", "ly", " ", "ˈbird"], ch: "早鳥優惠/早報名者", cat: "Nouns / Noun phrases", sentence: "Sign up this week to enjoy the early bird discount. (本週報名即可享受早鳥優惠。)" },
+            { word: "enrolment", syllables: ["en", "ˈrol", "ment"], ch: "報名/註冊", cat: "Nouns / Noun phrases", sentence: "Enrolment for the fitness class closes on Friday. (健身班的報名將於星期五截止。)" },
+            { word: "enquiry", syllables: ["en", "ˈqui", "ry"], ch: "查詢", cat: "Nouns / Noun phrases", sentence: "Please call our hotline if you have any enquiry. (如有任何查詢，請致電我們的熱線。)" },
+            { word: "fee", syllables: ["ˈfee"], ch: "費用", cat: "Nouns / Noun phrases", sentence: "The course fee includes all workshop materials. (課程費用已包括所有工作坊材料。)" },
+            { word: "fitness", syllables: ["ˈfit", "ness"], ch: "健身/健康", cat: "Nouns / Noun phrases", sentence: "Regular exercise is the key to good fitness. (定期運動是保持健康的關鍵。)" },
+            { word: "hour", syllables: ["ˈhour"], ch: "小時", cat: "Nouns / Noun phrases", sentence: "Each workout session lasts for one hour. (每節運動課堂歷時一小時。)" },
+            { word: "information", syllables: ["in", "for", "ˈma", "tion"], ch: "資訊/資料", cat: "Nouns / Noun phrases", sentence: "Visit our webpage for more information about the promotion. (請瀏覽我們的網頁以獲取更多推廣資訊。)" },
+            { word: "ingredient", syllables: ["in", "ˈgre", "di", "ent"], ch: "成分/原料", cat: "Nouns / Noun phrases", sentence: "We use organic Shea butter as a main ingredient. (我們使用有機乳木果油作為主要成分。)" },
+            { word: "instructor", syllables: ["in", "ˈstruc", "tor"], ch: "導師/教練", cat: "Nouns / Noun phrases", sentence: "Our experienced instructor will guide you step by step. (我們經驗豐富的導師會逐步指導你。)" },
+            { word: "member", syllables: ["ˈmem", "ber"], ch: "會員/成員", cat: "Nouns / Noun phrases", sentence: "As a member, you can enjoy special privileges. (作為會員，你可以享有特別優惠。)" },
+            { word: "month", syllables: ["ˈmonth"], ch: "月份/一個月", cat: "Nouns / Noun phrases", sentence: "The special promotion is valid for one month only. (此特別推廣優惠期僅限一個月。)" },
+            { word: "opening", syllables: ["ˈo", "pe", "ning"], ch: "開幕/開業", cat: "Nouns / Noun phrases", sentence: "Celebrate the grand opening of our new branch! (齊來慶祝我們新分店的盛大開幕！)" },
+            { word: "option", syllables: ["ˈop", "tion"], ch: "選擇/選項", cat: "Nouns / Noun phrases", sentence: "We provide a healthy option for every fitness level. (我們為不同體能程度的人士提供健康選擇。)" },
+            { word: "participant", syllables: ["par", "ˈti", "ci", "pant"], ch: "參與者", cat: "Nouns / Noun phrases", sentence: "Each participant can take home two bottles of hand cream. (每位參與者可帶走兩瓶自製護手霜。)" },
+            { word: "period", syllables: ["ˈpe", "ri", "od"], ch: "期間/一段時間", cat: "Nouns / Noun phrases", sentence: "The promotion period runs until the end of this week. (推廣期至本週末結束。)" },
+            { word: "plan", syllables: ["ˈplan"], ch: "計劃/方案", cat: "Nouns / Noun phrases", sentence: "Choose a membership plan that suits your schedule. (選擇一個適合你時間表的會籍計劃。)" },
+            { word: "registration", syllables: ["re", "gis", "ˈtra", "tion"], ch: "登記/註冊", cat: "Nouns / Noun phrases", sentence: "Complete your registration online to reserve a seat. (在網上完成登記以預留名額。)" },
+            { word: "reservation", syllables: ["re", "ser", "ˈva", "tion"], ch: "預約/預留", cat: "Nouns / Noun phrases", sentence: "Advance reservation is required for all workshops. (所有工作坊均需提前預約。)" },
+            { word: "road", syllables: ["ˈroad"], ch: "道路/路", cat: "Nouns / Noun phrases", sentence: "Our wellness lab is located on Nathan Road. (我們的健康生活實驗室位於彌敦道。)" },
+            { word: "scent", syllables: ["ˈscent"], ch: "香味/氣味", cat: "Nouns / Noun phrases", sentence: "You can pick your favourite floral scent for the cream. (你可以為護手霜挑選你喜愛的花香。)" },
+            { word: "session", syllables: ["ˈses", "sion"], ch: "環節/場次", cat: "Nouns / Noun phrases", sentence: "The afternoon session starts at 3:00 p.m. (下午場次於下午3時開始。)" },
+            { word: "street", syllables: ["ˈstreet"], ch: "街道/街", cat: "Nouns / Noun phrases", sentence: "Walk along Queen's Street to find our fitness centre. (沿著皇后街步行即可找到我們的健身中心。)" },
+            { word: "webpage", syllables: ["ˈweb", "page"], ch: "網頁", cat: "Nouns / Noun phrases", sentence: "Click on our event webpage to see the timetable. (點擊我們的活動網頁以查看時間表。)" },
+            { word: "website", syllables: ["ˈweb", "site"], ch: "網站", cat: "Nouns / Noun phrases", sentence: "Visit our official website for full promotion details. (請瀏覽我們的官方網站以了解完整推廣詳情。)" },
+            { word: "workout", syllables: ["ˈwork", "out"], ch: "健身鍛鍊/運動", cat: "Nouns / Noun phrases", sentence: "A morning workout gives you energy for the whole day. (早上的健身鍛鍊為你帶來整天的活力。)" },
+
+            // Adjectives (33 - 40)
+            { word: "available", syllables: ["a", "ˈvai", "la", "ble"], ch: "可用的/可預約的", cat: "Adjectives", sentence: "Weekend time slots are still available for booking. (週末時段仍可供預約。)" },
+            { word: "experienced", syllables: ["ex", "ˈpe", "ri", "enced"], ch: "有經驗的", cat: "Adjectives", sentence: "Learn from our experienced fitness trainers. (向我們經驗豐富的健身教練學習。)" },
+            { word: "healthy", syllables: ["ˈheal", "thy"], ch: "健康的", cat: "Adjectives", sentence: "Join us to build a stronger and healthy lifestyle. (加入我們，建立更強壯及健康的生活方式。)" },
+            { word: "limited", syllables: ["ˈli", "mi", "ted"], ch: "有限的/限量的", cat: "Adjectives", sentence: "Places are limited, so sign up as soon as possible! (名額有限，請盡快報名！)" },
+            { word: "natural", syllables: ["ˈna", "tu", "ral"], ch: "天然的", cat: "Adjectives", sentence: "All our hand creams are made from 100% natural oils. (我們所有的護手霜均採用100%天然精油製成。)" },
+            { word: "professional", syllables: ["pro", "ˈfes", "sio", "nal"], ch: "專業的", cat: "Adjectives", sentence: "You will receive professional advice during the class. (你將在課堂上獲得專業建議。)" },
+            { word: "suitable", syllables: ["ˈsui", "ta", "ble"], ch: "適合的", cat: "Adjectives", sentence: "This beginner class is suitable for people of all ages. (這個初級班適合所有年齡層的人士。)" },
+            { word: "tailored", syllables: ["ˈtai", "lored"], ch: "度身訂造的/量身定制的", cat: "Adjectives", sentence: "We design tailored workout plans to meet your goals. (我們設計量身定制的健身計劃以達成你的目標。)" },
+
+            // Verbs (41 - 46)
+            { word: "choose", syllables: ["ˈchoose"], ch: "選擇", cat: "Verbs", sentence: "You can choose between lavender and rose scents. (你可以選擇薰衣草或玫瑰香味。)" },
+            { word: "click", syllables: ["ˈclick"], ch: "點擊", cat: "Verbs", sentence: "Click the registration button to claim your free trial. (點擊登記按鈕以領取你的免費試堂。)" },
+            { word: "enrol", syllables: ["en", "ˈrol"], ch: "報名/註冊", cat: "Verbs", sentence: "Enrol with a friend to get 20% off the fee. (與朋友一同報名可享費用八折優惠。)" },
+            { word: "select", syllables: ["se", "ˈlect"], ch: "挑選/選擇", cat: "Verbs", sentence: "Please select your preferred date and time online. (請在網上選擇你偏好的日期和時間。)" },
+            { word: "type", syllables: ["ˈtype"], ch: "輸入/打字", cat: "Verbs", sentence: "Type your name and phone number in the form. (在表格中輸入你的姓名和電話號碼。)" },
+            { word: "view", syllables: ["ˈview"], ch: "觀看/檢視", cat: "Verbs", sentence: "You can view the class schedule on our homepage. (你可以在我們的首頁查看課程時間表。)" },
+
+            // Determiners (47 - 50)
+            { word: "enough", syllables: ["e", "ˈnough"], ch: "足夠的", cat: "Determiners", sentence: "We provide enough ingredients for everyone to practise. (我們提供足夠的原料讓每個人練習。)" },
+            { word: "every", syllables: ["ˈev", "ery"], ch: "每一個的", cat: "Determiners", sentence: "Every participant will receive a free towel. (每位參與者都會獲贈一條免費毛巾。)" },
+            { word: "first", syllables: ["ˈfirst"], ch: "第一的/首個的", cat: "Determiners", sentence: "The first 20 callers will get a special gift! (首20名致電者將獲得一份特別禮品！)" },
+            { word: "own", syllables: ["ˈown"], ch: "自己的", cat: "Determiners", sentence: "Create your own unique hand cream at our workshop! (在我們的工作坊製作屬於你自己的獨特護手霜！)" }
         ];
 
         const studentAttempts = {}; 
@@ -1043,62 +1594,279 @@
         let platformVoices = [];
         const NativeSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-        function buildInteractiveParagraph(targetSelector, rawText) {
-            const container = document.getElementById(targetSelector);
-            container.innerHTML = "";
-            const tokens = rawText.split(" ");
-            
-            tokens.forEach((token) => {
-                const cleanWord = token.toLowerCase().replace(/[^a-zA-Z]/g, "");
-                if(!cleanWord) {
-                    container.appendChild(document.createTextNode(token + " "));
-                    return;
-                }
+        // Phonetic names of English letters for cross-browser letter-spelling detection (Edge, Safari & Chrome)
+        const letterSpokenNames = new Set([
+            "a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", 
+            "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z",
+            "ay", "ey", "bee", "be", "see", "ce", "dee", "de", "ef", "eff", "gee", "ge", 
+            "aitch", "haitch", "ach", "eye", "ai", "jay", "je", "kay", "ka", "el", "ell", 
+            "em", "en", "oh", "o", "pee", "pe", "cue", "kew", "kyu", "ar", "are", 
+            "ess", "es", "tee", "te", "you", "u", "vee", "ve", 
+            "doubleu", "double-u", "double u", "ex", "eks", "why", "wai", "zee", "zed"
+        ]);
 
-                const wordWrapper = document.createElement("span");
-                wordWrapper.className = "clickable-word";
-                wordWrapper.appendChild(document.createTextNode(token + " "));
-                
-                const tooltipSpan = document.createElement("span");
-                tooltipSpan.className = "word-tooltip";
-                
-                const displayDiv = document.createElement("div");
-                displayDiv.className = "syl-display";
-                if (syllableDictionary[cleanWord]) {
-                    const parts = syllableDictionary[cleanWord];
-                    let combinedHTML = "";
-                    parts.forEach((part, idx) => {
-                        combinedHTML += `<span class="syl-part syl-c${idx % 4}">${part}</span>`;
-                        if (idx < parts.length - 1) combinedHTML += "•";
-                    });
-                    displayDiv.innerHTML = combinedHTML;
-                } else {
-                    displayDiv.textContent = cleanWord;
-                }
-                tooltipSpan.appendChild(displayDiv);
+        /**
+         * Multi-Segment Hypothesis Scanning:
+         * Inspects every recognition alternative across all paused segments returned by Edge and Safari.
+         */
+        function collectAllHypotheses(eventResults) {
+            const hypotheses = [];
+            if (!eventResults || typeof eventResults.length !== "number") {
+                return hypotheses;
+            }
 
-                const micBtn = document.createElement("button");
-                micBtn.className = "btn-word-mic";
-                micBtn.innerHTML = "🎤 Say the word";
-                micBtn.onclick = (e) => {
-                    e.stopPropagation();
-                    executeWordSpeechCheck(cleanWord, wordWrapper, micBtn);
-                };
-                tooltipSpan.appendChild(micBtn);
-                wordWrapper.appendChild(tooltipSpan);
-                
-                wordWrapper.onclick = (e) => {
-                    e.stopPropagation();
-                    if (wordWrapper.classList.contains('active-syl')) {
-                        wordWrapper.classList.remove('active-syl');
-                    } else {
-                        document.querySelectorAll('.clickable-word').forEach(el => el.classList.remove('active-syl'));
-                        wordWrapper.classList.add('active-syl');
-                        triggerAudioPronounce(cleanWord);
+            for (let segIdx = 0; segIdx < eventResults.length; segIdx++) {
+                const segment = eventResults[segIdx];
+                if (!segment || typeof segment.length !== "number") continue;
+
+                for (let altIdx = 0; altIdx < segment.length; altIdx++) {
+                    const alt = segment[altIdx];
+                    if (alt && typeof alt.transcript === "string") {
+                        const trimmed = alt.transcript.trim();
+                        if (trimmed.length > 0) {
+                            hypotheses.push(trimmed);
+                        }
                     }
-                };
-                
-                container.appendChild(wordWrapper);
+                }
+            }
+            return hypotheses;
+        }
+
+        /**
+         * Enhanced multi-engine spelled-out checker optimized specifically for Edge & Safari WebKit engines.
+         * Detects dotted letters ("A. P. P. E. A. L."), all-caps acronym collapses ("VENUE", "BOOTH"),
+         * and spoken "double [letter]" phrases before .toLowerCase() strips the casing.
+         */
+        function isSpelledOutSpeech(eventResults, targetWord) {
+            const cleanTargetLetters = targetWord.toLowerCase().replace(/[^a-z]/g, '');
+            if (!cleanTargetLetters || cleanTargetLetters.length < 2) return false;
+
+            const hypotheses = collectAllHypotheses(eventResults);
+
+            for (let h = 0; h < hypotheses.length; h++) {
+                const rawCandidate = hypotheses[h];
+
+                // Check BEFORE .toLowerCase() strips casing:
+                // 1) Dotted letters such as "A. P. P. E. A. L." or "A.P.P.E.A.L."
+                const dottedLetterMatches = rawCandidate.match(/\b[A-Za-z]\s*\./g);
+                if (dottedLetterMatches && dottedLetterMatches.length >= 2) {
+                    const dottedLettersJoined = dottedLetterMatches
+                        .map(m => m.replace(/[^A-Za-z]/g, '').toLowerCase())
+                        .join('');
+                    if (
+                        dottedLettersJoined === cleanTargetLetters ||
+                        dottedLettersJoined.startsWith(cleanTargetLetters) ||
+                        cleanTargetLetters.startsWith(dottedLettersJoined) ||
+                        dottedLetterMatches.length >= Math.ceil(cleanTargetLetters.length * 0.6)
+                    ) {
+                        return true;
+                    }
+                }
+
+                // 2) All-caps acronym collapse (e.g., "VENUE", "BOOTH", "APPEAL") when length >= 3
+                const allCapsWords = rawCandidate.match(/\b[A-Z]{2,}\b/g);
+                if (allCapsWords) {
+                    for (let c = 0; c < allCapsWords.length; c++) {
+                        const capsToken = allCapsWords[c];
+                        if (capsToken.length >= 3 && capsToken.toLowerCase() === cleanTargetLetters) {
+                            return true;
+                        }
+                    }
+                }
+
+                const lowerCandidate = rawCandidate.toLowerCase();
+
+                // 3) Spoken "double [letter]" phrases (e.g., "double o", "double p", "d double o r")
+                const doubleLetterRegex = /\bdouble\s+([a-z]|ay|ey|bee|be|see|ce|dee|de|ef|eff|gee|ge|aitch|haitch|ach|eye|ai|jay|je|kay|ka|el|ell|em|en|oh|o|pee|pe|cue|kew|kyu|ar|are|ess|es|tee|te|you|u|vee|ve|doubleu|ex|eks|why|wai|zee|zed)\b/g;
+                if (doubleLetterRegex.test(lowerCandidate)) {
+                    const expandedDouble = lowerCandidate.replace(
+                        /\bdouble\s+([a-z0-9-]+)\b/g,
+                        (_, letterName) => `${letterName} ${letterName}`
+                    );
+                    const expandedTokens = expandedDouble.split(/[\s.\-_,]+/).filter(t => t.length > 0);
+                    let expandedLetterCount = 0;
+                    expandedTokens.forEach(tok => {
+                        if ((tok.length === 1 && /[a-z]/i.test(tok)) || letterSpokenNames.has(tok)) {
+                            expandedLetterCount++;
+                        }
+                    });
+                    if (expandedTokens.length >= 2 && (expandedLetterCount / expandedTokens.length) >= 0.50 && expandedLetterCount >= 2) {
+                        return true;
+                    }
+                }
+
+                // Extract tokens separated by spaces, hyphens, dots, or commas
+                const tokens = lowerCandidate.split(/[\s.\-_,]+/).filter(t => t.length > 0);
+                const lettersOnlyStr = lowerCandidate.replace(/[^a-z]/g, '');
+
+                // Strategy 1: Edge & Safari space out individual letter tokens (e.g. "a c c i d e n t" or "a - c - c - i - d - e - n - t")
+                if (tokens.length >= 2) {
+                    let letterTokenCount = 0;
+                    tokens.forEach(tok => {
+                        if (tok.length === 1 && /[a-z]/i.test(tok)) {
+                            letterTokenCount++;
+                        } else if (letterSpokenNames.has(tok)) {
+                            letterTokenCount++;
+                        }
+                    });
+
+                    // If 50%+ of spoken tokens are single letters or letter names and there are 2 or more tokens
+                    if ((letterTokenCount / tokens.length) >= 0.50 && letterTokenCount >= 2) {
+                        return true;
+                    }
+                }
+
+                // Strategy 2: If the combined letters match the target word, but transcript has 3+ separate tokens
+                if (lettersOnlyStr === cleanTargetLetters && tokens.length >= 3) {
+                    return true;
+                }
+
+                // Strategy 3: Check if transcript contains spaced individual letters matching target prefix
+                if (tokens.length >= cleanTargetLetters.length && cleanTargetLetters.length > 2) {
+                    let matchedSingleLetters = 0;
+                    for (let i = 0; i < Math.min(tokens.length, cleanTargetLetters.length); i++) {
+                        const t = tokens[i];
+                        if (t === cleanTargetLetters[i] || letterSpokenNames.has(t)) {
+                            matchedSingleLetters++;
+                        }
+                    }
+                    if (matchedSingleLetters >= Math.ceil(cleanTargetLetters.length * 0.75)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        /**
+         * Speech-Duration Guardrail:
+         * Flags slow letter-by-letter spelling (> 2.7s for single words, > 3.6s for multi-word items)
+         * even when Safari auto-corrects it into the whole word.
+         */
+        function exceedsSpellingDurationGuardrail(targetWord, elapsedMs) {
+            if (typeof elapsedMs !== "number" || !Number.isFinite(elapsedMs) || elapsedMs <= 0) {
+                return false;
+            }
+            const isMultiWord = /[\s\-]+/.test(targetWord.trim());
+            const thresholdMs = isMultiWord ? 3600 : 2700;
+            return elapsedMs > thresholdMs;
+        }
+
+        /**
+         * Comprehensive Pronunciation & Accuracy Evaluator across Chrome, Edge, and Safari
+         */
+        function evaluatePronunciationWithStress(eventResults, targetWord, elapsedMs = 0) {
+            const hypotheses = collectAllHypotheses(eventResults);
+            if (hypotheses.length === 0) {
+                return { isValid: false, reason: "mispronounced", resultText: "" };
+            }
+
+            const rawTranscript = hypotheses[0];
+
+            // 1. Check if the user spelled out the word letter by letter BEFORE testing whole-word matches
+            if (isSpelledOutSpeech(eventResults, targetWord)) {
+                return { isValid: false, reason: "spelled_out", resultText: rawTranscript };
+            }
+
+            const cleanTarget = targetWord.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+            // 2. Cross-check all hypotheses across all segments for natural whole-word match
+            let matchedTarget = false;
+            for (let i = 0; i < hypotheses.length; i++) {
+                const rawAlt = hypotheses[i];
+                const altText = rawAlt.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+                const altTokens = rawAlt.split(/[\s.\-_,]+/).filter(t => t.length > 0);
+                const isSpelledAlt = (altTokens.length >= Math.ceil(cleanTarget.length * 0.5) && cleanTarget.length > 2);
+
+                if (altText === cleanTarget && !isSpelledAlt) {
+                    matchedTarget = true;
+                    break;
+                }
+            }
+
+            if (matchedTarget) {
+                return { isValid: true, reason: "correct", resultText: rawTranscript };
+            }
+
+            return { isValid: false, reason: "mispronounced", resultText: rawTranscript };
+        }
+
+        function buildInteractiveParagraph(targetSelector, dataSegments) {
+            const container = document.getElementById(targetSelector);
+            if(!container) return;
+            container.innerHTML = "";
+            
+            dataSegments.forEach(segment => {
+                if (!segment.isTarget) {
+                    container.appendChild(document.createTextNode(segment.text));
+                } else {
+                    const shadeSpan = document.createElement("span");
+                    shadeSpan.className = "shaded-vocab";
+
+                    const words = segment.text.split(" ");
+                    words.forEach((wordToken, idx) => {
+                        const cleanWord = wordToken.toLowerCase().replace(/[^a-zA-Z0-9-]/g, "");
+                        const lookupKey = cleanWord.replace(/[^a-zA-Z]/g, "");
+                        
+                        const wordWrapper = document.createElement("span");
+                        wordWrapper.className = "clickable-word";
+                        wordWrapper.appendChild(document.createTextNode(wordToken));
+
+                        if (idx < words.length - 1) {
+                            wordWrapper.appendChild(document.createTextNode(" "));
+                        }
+
+                        const tooltipSpan = document.createElement("span");
+                        tooltipSpan.className = "word-tooltip";
+                        
+                        const displayDiv = document.createElement("div");
+                        displayDiv.className = "syl-display";
+                        
+                        const targetDictKey = syllableDictionary[cleanWord] ? cleanWord : lookupKey;
+                        if (syllableDictionary[targetDictKey]) {
+                            const parts = syllableDictionary[targetDictKey];
+                            let combinedHTML = "";
+                            parts.forEach((part, sIdx) => {
+                                const isStressedSyl = part.includes("ˈ");
+                                const sylClass = `syl-part syl-c${sIdx % 4}` + (isStressedSyl ? " syl-stressed" : "");
+                                combinedHTML += `<span class="${sylClass}">${part}</span>`;
+                                if (sIdx < parts.length - 1) combinedHTML += "•";
+                            });
+                            displayDiv.innerHTML = combinedHTML;
+                        } else {
+                            displayDiv.textContent = cleanWord;
+                        }
+                        tooltipSpan.appendChild(displayDiv);
+
+                        const micBtn = document.createElement("button");
+                        micBtn.className = "btn-word-mic";
+                        micBtn.innerHTML = "🎤 Say the word";
+                        micBtn.onclick = (e) => {
+                            e.stopPropagation();
+                            executeWordSpeechCheck(lookupKey || cleanWord, wordWrapper, micBtn);
+                        };
+                        tooltipSpan.appendChild(micBtn);
+                        wordWrapper.appendChild(tooltipSpan);
+                        
+                        wordWrapper.onclick = (e) => {
+                            e.stopPropagation();
+                            if (wordWrapper.classList.contains('active-syl')) {
+                                wordWrapper.classList.remove('active-syl');
+                            } else {
+                                document.querySelectorAll('.clickable-word').forEach(el => el.classList.remove('active-syl'));
+                                micBtn.classList.remove('feedback-correct', 'feedback-incorrect', 'recording');
+                                micBtn.innerHTML = "🎤 Say the word";
+                                wordWrapper.classList.add('active-syl');
+                                triggerAudioPronounce(lookupKey || cleanWord);
+                            }
+                        };
+                        
+                        shadeSpan.appendChild(wordWrapper);
+                    });
+
+                    container.appendChild(shadeSpan);
+                }
             });
         }
 
@@ -1122,55 +1890,75 @@
 
         function executeWordSpeechCheck(targetWord, elementWrapper, micButton) {
             if (!NativeSpeechRecognition) {
-                alert("Speech recognition isn't supported in this browser. Use Chrome or Safari.");
+                showNotification("Speech recognition is not supported in this browser. Please use Google Chrome.");
                 return;
             }
 
             const recognition = new NativeSpeechRecognition();
             recognition.lang = 'en-GB';
             recognition.interimResults = false;
-            
-            if (recognition.maxAlternatives !== undefined) {
-                recognition.maxAlternatives = 1;
-            }
-            
-            recognition.onstart = () => {
-                micButton.classList.add('recording');
-                micButton.textContent = "🛑 Speak now...";
-            };
-            recognition.onerror = () => {
-                micButton.classList.remove('recording');
-                micButton.textContent = "🎤 Try Again";
-            };
-            recognition.onend = () => micButton.classList.remove('recording');
+            recognition.maxAlternatives = 5;
 
-            recognition.onresult = (event) => {
-                const spokenText = event.results[0][0].transcript.toLowerCase().trim().replace(/[^a-zA-Z]/g, "");
-                micButton.classList.remove('recording');
-                
-                if (spokenText === targetWord) {
-                    elementWrapper.classList.remove('word-incorrect');
-                    elementWrapper.classList.add('word-correct');
-                    micButton.innerHTML = "✅ Correct!";
-                    micButton.style.background = "#16a34a";
-                } else {
-                    elementWrapper.classList.remove('word-correct');
-                    elementWrapper.classList.add('word-incorrect');
-                    micButton.innerHTML = "❌ Try Again";
-                    micButton.style.background = "#dc2626";
-                }
-                
-                setTimeout(() => {
-                    elementWrapper.classList.remove('active-syl');
-                    micButton.innerHTML = "🎤 Say the word";
-                    micButton.style.background = "#4f46e5";
-                }, 1200);
+            let speechStartTime = null;
+            let hasResult = false;
+
+            recognition.onstart = () => {
+                speechStartTime = performance.now();
+                micButton.classList.remove('feedback-correct', 'feedback-incorrect');
+                micButton.classList.add('recording');
+                micButton.textContent = '🛑 Speak now...';
             };
+
+            recognition.onspeechstart = () => {
+                speechStartTime = performance.now();
+            };
+
+            recognition.onresult = function(event) {
+                hasResult = true;
+                const elapsedMs = speechStartTime !== null ? (performance.now() - speechStartTime) : 0;
+                const evalResult = evaluatePronunciationWithStress(event.results, targetWord, elapsedMs);
+
+                micButton.classList.remove('recording');
+
+                if (evalResult.isValid) {
+                    elementWrapper.classList.add('word-correct');
+                    elementWrapper.classList.remove('word-incorrect');
+                    micButton.classList.add('feedback-correct');
+                    micButton.innerHTML = '✅ Correct!';
+                } else {
+                    elementWrapper.classList.add('word-incorrect');
+                    elementWrapper.classList.remove('word-correct');
+                    micButton.classList.add('feedback-incorrect');
+                    if (evalResult.reason === "spelled_out") {
+                        micButton.innerHTML = "⚠️ Don't spell!";
+                    } else {
+                        micButton.innerHTML = '❌ Try Again';
+                    }
+                }
+            };
+
+            recognition.onspeechend = function() {
+                recognition.stop();
+                micButton.classList.remove('recording');
+                if (!hasResult) {
+                    micButton.classList.add('feedback-incorrect');
+                    micButton.innerHTML = '❌ Try Again';
+                }
+            };
+
+            recognition.onerror = function() {
+                recognition.stop();
+                micButton.classList.remove('recording');
+                micButton.classList.add('feedback-incorrect');
+                micButton.innerHTML = '❌ Try Again';
+            };
+
             recognition.start();
         }
 
         function initializePage2VocabularySuite() {
             const container = document.getElementById('vocabList');
+            if(!container) return;
             container.innerHTML = "";
             let currentCategory = "";
 
@@ -1190,9 +1978,11 @@
                 let syllableHTML = '';
                 item.syllables.forEach((syl, sIdx) => {
                     if (syl === " " || syl === "-") {
-                        syllableHTML += `<span>${syl}</span>`;
+                        syllableHTML += `<span style="color: #64748b;">${syl}</span>`;
                     } else {
-                        syllableHTML += `<span class="syl-p2-${sIdx % 4}">${syl}</span>`;
+                        const isStressedSyl = syl.includes("ˈ");
+                        const sylClass = `syl-p2-${sIdx % 4}` + (isStressedSyl ? " syl-stressed" : "");
+                        syllableHTML += `<span class="${sylClass}">${syl}</span>`;
                     }
                 });
 
@@ -1201,18 +1991,22 @@
                     <div class="star-container" id="star-${index}" onclick="toggleStar(${index}, '${item.word}')">★</div>
                     <div class="word-main" onclick="handleWordClick(${index}, '${item.word}')">
                         <div class="word-text-wrapper">
-                            <div class="word-text">${item.word}</div>
-                            <span class="click-audio-badge">🔊 Listen &amp; Translate</span>
+                            <div class="word-text">${syllableHTML}</div>
+                            <span class="click-audio-badge">🔊</span>
                         </div>
-                        <div class="syllable-hint" id="hint-${index}">${syllableHTML}</div>
-                        <div class="chinese-hint" id="chinese-${index}">${item.ch}</div>
-                        <div class="example-sentence-hint" id="example-${index}">📝 Example: ${item.sentence}</div>
+                        <div class="meaning-example-box" id="meaning-example-${index}">
+                            <div class="meaning-line">
+                                <span class="meaning-text">${item.ch}</span>
+                            </div>
+                            <div class="example-line">
+                                <span class="example-label">📝 Example:</span><span class="example-text">${item.sentence}</span>
+                            </div>
+                        </div>
                         <div class="transcript-feedback" id="feedback-${index}"></div>
                     </div>
                     <div class="actions">
                         <span class="status-badge" id="badge-${index}"></span>
-                        <button class="btn-hint" id="hint-btn-${index}" onclick="toggleHint(${index})">💡 Hint</button>
-                        <button class="btn-example" id="example-btn-${index}" onclick="toggleExample(${index})">📝 Example</button>
+                        <button class="btn-example" id="example-btn-${index}" onclick="toggleMeaningAndExample(${index})">📝 Meaning &amp; Example</button>
                         <button class="btn-speak" id="speak-btn-${index}" onclick="verifySuitePronunciation(${index}, '${item.word}')">🎤 Speak</button>
                     </div>
                 `;
@@ -1222,12 +2016,11 @@
 
         function handleWordClick(index, word) {
             triggerAudioPronounce(word);
-            const cnElem = document.getElementById(`chinese-${index}`);
-            cnElem.style.display = (cnElem.style.display === 'block') ? 'none' : 'block';
         }
 
         function toggleStar(index, word) {
             const starElem = document.getElementById(`star-${index}`);
+            if(!starElem) return;
             if (starredWords.has(word)) {
                 starredWords.delete(word);
                 starElem.classList.remove('starred');
@@ -1237,30 +2030,25 @@
             }
         }
 
-        function toggleHint(index) {
-            const hintElem = document.getElementById(`hint-${index}`);
-            const hintBtn = document.getElementById(`hint-btn-${index}`);
-            if (hintElem.style.display === 'block') {
-                hintElem.style.display = 'none';
-                hintBtn.classList.remove('active');
-                hintBtn.innerHTML = "💡 Hint";
-            } else {
-                hintElem.style.display = 'block';
-                hintBtn.classList.add('active');
-                hintBtn.innerHTML = "❌ Hide Hint";
-            }
-        }
-
-        function toggleExample(index) {
-            const exElem = document.getElementById(`example-${index}`);
+        function toggleMeaningAndExample(index) {
+            const boxElem = document.getElementById(`meaning-example-${index}`);
             const exBtn = document.getElementById(`example-btn-${index}`);
-            exElem.style.display = (exElem.style.display === 'block') ? 'none' : 'block';
-            exBtn.classList.toggle('active');
+            if(!boxElem || !exBtn) return;
+            
+            const isShowing = boxElem.classList.contains('show');
+            
+            if (isShowing) {
+                boxElem.classList.remove('show');
+                exBtn.classList.remove('active');
+            } else {
+                boxElem.classList.add('show');
+                exBtn.classList.add('active');
+            }
         }
 
         function verifySuitePronunciation(index, targetWord) {
             if (!NativeSpeechRecognition) {
-                alert("Speech recognition engine not fully supported on this platform.");
+                showNotification("Speech recognition is not supported in this browser. Please use Chrome.");
                 return;
             }
 
@@ -1271,25 +2059,43 @@
             const recognitionSuite = new NativeSpeechRecognition();
             recognitionSuite.lang = 'en-GB';
             recognitionSuite.continuous = false;
-            
-            if (recognitionSuite.maxAlternatives !== undefined) {
-                recognitionSuite.maxAlternatives = 1;
-            }
+            recognitionSuite.maxAlternatives = 5;
 
-            speakBtn.classList.add('recording');
-            speakBtn.innerHTML = "⏳ Listening...";
+            let speechStartTime = null;
+
+            recognitionSuite.onstart = () => {
+                speechStartTime = performance.now();
+                speakBtn.classList.add('recording');
+                speakBtn.innerHTML = "⏳ Listening...";
+            };
+
+            recognitionSuite.onspeechstart = () => {
+                speechStartTime = performance.now();
+            };
             
             recognitionSuite.onresult = function(event) {
-                const speechResult = event.results[0][0].transcript.toLowerCase().trim();
-                const cleanTarget = targetWord.toLowerCase().replace(/[^a-zA-Z0-9]/g, '').trim();
-                const cleanSpeech = speechResult.replace(/[^a-zA-Z0-9]/g, '').trim();
+                const elapsedMs = speechStartTime !== null ? (performance.now() - speechStartTime) : 0;
+                const hypotheses = collectAllHypotheses(event.results);
+                const evalResult = evaluatePronunciationWithStress(event.results, targetWord, elapsedMs);
+                const speechResult = evalResult.resultText || (hypotheses[0] || "");
 
-                let isCorrect = (cleanSpeech === cleanTarget);
-                badge.className = "status-badge " + (isCorrect ? "correct" : "incorrect");
-                badge.textContent = isCorrect ? "✓ Correct" : "✗ Incorrect";
-                feedback.textContent = !isCorrect ? `Heard: "${speechResult}"` : "";
+                if (evalResult.isValid) {
+                    badge.className = "status-badge correct";
+                    badge.textContent = "✓ Correct";
+                    feedback.textContent = "";
+                    studentAttempts[targetWord] = { status: "Correct", heard: speechResult };
+                } else if (evalResult.reason === "spelled_out") {
+                    badge.className = "status-badge warning";
+                    badge.textContent = "⚠️ Don't spell";
+                    feedback.textContent = `⚠️ Don't spell! Please pronounce the whole word. (Heard: "${speechResult}")`;
+                    studentAttempts[targetWord] = { status: "Incorrect", heard: `[Spelled out]: ${speechResult}` };
+                } else {
+                    badge.className = "status-badge incorrect";
+                    badge.textContent = "✗ Incorrect";
+                    feedback.textContent = speechResult.length > 0 ? `❌ Incorrect (Heard: "${speechResult}").` : `❌ Unclear audio. Please speak clearly.`;
+                    studentAttempts[targetWord] = { status: "Incorrect", heard: speechResult };
+                }
 
-                studentAttempts[targetWord] = { status: isCorrect ? "Correct" : "Incorrect", heard: speechResult };
                 updateProgress();
             };
 
@@ -1310,7 +2116,10 @@
 
         function updateProgress() {
             const attemptedCount = Object.keys(studentAttempts).length;
-            document.getElementById('progressTracker').textContent = `Attempted: ${attemptedCount} / 50 words`;
+            const tracker = document.getElementById('progressTracker');
+            if (tracker) {
+                tracker.textContent = `Attempted: ${attemptedCount} / 50 words`;
+            }
         }
 
         function autoGrow(element) {
@@ -1321,38 +2130,61 @@
         function handleTyping(element) {
             autoGrow(element);
             saveData(element.id, element.value);
+            checkSpellInTextarea(element.id);
         }
 
         function saveData(key, value) {
-            localStorage.setItem(`LAN3109_${key}`, value);
+            localStorage.setItem(`LAN3109_2627_${key}`, value);
         }
 
         function loadSavedData() {
             const inputs = ['studentName', 's1_q1', 's1_q2', 's1_offer', 's2_q1', 's2_q2', 's2_offer'];
             inputs.forEach(id => {
-                const savedValue = localStorage.getItem(`LAN3109_${id}`);
+                const savedValue = localStorage.getItem(`LAN3109_2627_${id}`);
                 if (savedValue !== null) {
                     const el = document.getElementById(id);
                     if (el) {
                         el.value = savedValue;
-                        if(el.tagName === 'TEXTAREA') autoGrow(el);
+                        if(el.tagName === 'TEXTAREA') {
+                            autoGrow(el);
+                            checkSpellInTextarea(id);
+                        }
                     }
                     if(id === 'studentName') {
-                        document.getElementById('studentNameP2').value = savedValue;
+                        const nameP2 = document.getElementById('studentNameP2');
+                        if (nameP2) nameP2.value = savedValue;
                     }
                 }
             });
         }
 
+        let clearConfirmState = { s1: false, s2: false };
         function clearSituation(idPrefix) {
-            if (confirm(`Clear all typed responses for ${idPrefix === 's1' ? 'Situation 1' : 'Situation 2'}?`)) {
-                const inputs = [`${idPrefix}_q1`, `${idPrefix}_q2`, `${idPrefix}_offer`];
-                inputs.forEach(id => {
-                    document.getElementById(id).value = "";
-                    document.getElementById(id).style.height = "auto";
-                    localStorage.removeItem(`LAN3109_${id}`);
-                });
+            const btn = document.getElementById(`btnClear_${idPrefix}`);
+            if (!clearConfirmState[idPrefix]) {
+                clearConfirmState[idPrefix] = true;
+                if (btn) btn.innerHTML = "⚠️ Click again to confirm clear";
+                setTimeout(() => {
+                    clearConfirmState[idPrefix] = false;
+                    if (btn) btn.innerHTML = `🔄 Clear Situation ${idPrefix === 's1' ? '1' : '2'}`;
+                }, 3000);
+                return;
             }
+
+            clearConfirmState[idPrefix] = false;
+            if (btn) btn.innerHTML = `🔄 Clear Situation ${idPrefix === 's1' ? '1' : '2'}`;
+            const inputs = [`${idPrefix}_q1`, `${idPrefix}_q2`, `${idPrefix}_offer`];
+            inputs.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.value = "";
+                    el.style.height = "auto";
+                }
+                const spellDiv = document.getElementById(`spell-${id}`);
+                if (spellDiv) spellDiv.innerHTML = "";
+                localStorage.removeItem(`LAN3109_2627_${id}`);
+            });
+            showNotification(`Cleared entries for Situation ${idPrefix === 's1' ? '1' : '2'}.`);
         }
 
         document.addEventListener('click', () => {
@@ -1360,7 +2192,8 @@
         });
 
         function generateReport() {
-            const studentName = document.getElementById('studentName').value.trim() || "Anonymous Student";
+            const nameEl = document.getElementById('studentName');
+            const studentName = (nameEl && nameEl.value.trim()) ? nameEl.value.trim() : "Anonymous Student";
             const attemptedCount = Object.keys(studentAttempts).length;
             let correctCount = 0;
             let tableRowsHTML = "";
@@ -1394,6 +2227,10 @@
 
             const scorePercentage = attemptedCount > 0 ? Math.round((correctCount / vocabularyData.length) * 100) : 0;
             const printWindow = window.open('', '_blank', 'width=900,height=800');
+            if (!printWindow) {
+                showNotification("Report window pop-up blocked. Please enable pop-ups.");
+                return;
+            }
             
             printWindow.document.write(`
                 <html>
@@ -1451,11 +2288,15 @@
         }
 
         window.addEventListener('DOMContentLoaded', () => {
-            buildInteractiveParagraph("desc1", rawTextSituation1);
-            buildInteractiveParagraph("desc2", rawTextSituation2);
+            buildInteractiveParagraph("desc1", situation1Data);
+            buildInteractiveParagraph("desc2", situation2Data);
             initializePage2VocabularySuite();
             loadSavedData();
             
+            ['s1_q1', 's1_q2', 's1_offer', 's2_q1', 's2_q2', 's2_offer'].forEach(id => {
+                checkSpellInTextarea(id);
+            });
+
             if ('speechSynthesis' in window) {
                 platformVoices = window.speechSynthesis.getVoices();
                 if (window.speechSynthesis.onvoiceschanged !== undefined) {
